@@ -1,0 +1,5 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <long name="last_check" value="0" />
+    <string name="last_manifest">{&quot;version&quot;:&quot;1.7.38&quot;,&quot;versionCode&quot;:69,&quot;apk&quot;:&quot;https://magdy111.github.io/computer-team-tools/downloads/DeviceLog-1.7.37.apk&quot;,&quot;size&quot;:8309003,&quot;sha256&quot;:&quot;daf9c8271fb6a74e98ccbe82ff965fb536b0506bb31859e0125126b80008ac6b&quot;,&quot;minVersion&quot;:70,&quot;notes&quot;:&quot;اختبار بوابة الإصدار&quot;,&quot;patches&quot;:[]}</string>
+</map>
