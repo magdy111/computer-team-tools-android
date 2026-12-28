@@ -40,7 +40,7 @@ class EmulatorFlowTest {
         shell("pm grant $pkg android.permission.READ_EXTERNAL_STORAGE")
         shell("pm grant $pkg android.permission.WRITE_EXTERNAL_STORAGE")
         shell("pm grant $pkg android.permission.POST_NOTIFICATIONS")
-        shell("wm size 412x915")
+        shell("wm size 1080x2340")
         shell("wm density 420")
         log.appendLine("pkg=$pkg")
         log.appendLine("wm=" + shell("wm size") + " / " + shell("wm density"))
@@ -111,6 +111,21 @@ class EmulatorFlowTest {
         return false
     }
 
+    /** Tap at a fraction of the screen: the WebView's DOM text is not exposed to UiAutomator. */
+    private fun tapFrac(fx: Float, fy: Float): Boolean {
+        val x = (device.displayWidth * fx).toInt()
+        val y = (device.displayHeight * fy).toInt()
+        log.appendLine("tapFrac $fx,$fy -> $x,$y")
+        device.click(x, y)
+        device.waitForIdle()
+        sleep(1200)
+        return true
+    }
+
+    private fun tapOrFrac(texts: Array<String>, fx: Float, fy: Float) {
+        if (!tapText(*texts)) tapFrac(fx, fy)
+    }
+
     private fun launch() {
         val ctx = InstrumentationRegistry.getInstrumentation().targetContext
         val i = ctx.packageManager.getLaunchIntentForPackage(ctx.packageName)!!
@@ -133,12 +148,12 @@ class EmulatorFlowTest {
 
         step("03-home") { device.waitForIdle(); sleep(2500) }
 
-        step("04-tab-list") { tapText("القائمة", "List"); sleep(1500) }
-        step("05-tab-team") { tapText("الفريق", "Team"); sleep(1500) }
-        step("06-tab-scan") { tapText("سكان", "Scan"); sleep(1500) }
-        step("07-tab-send") { tapText("إرسال", "Send"); sleep(1500) }
+        step("04-tab-list") { tapOrFrac(arrayOf("القائمة", "List"), 0.375f, 0.955f); sleep(1500) }
+        step("05-tab-team") { tapOrFrac(arrayOf("الفريق", "Team"), 0.625f, 0.955f); sleep(1500) }
+        step("06-tab-send") { tapOrFrac(arrayOf("إرسال", "Send"), 0.875f, 0.955f); sleep(1500) }
+        step("07-tab-scan") { tapOrFrac(arrayOf("سكان", "Scan"), 0.125f, 0.955f); sleep(1500) }
 
-        step("08-export") { tapText("تصدير وإرسال", "Export"); sleep(2000) }
+        step("08-export") { tapOrFrac(arrayOf("تصدير وإرسال", "Export"), 0.5f, 0.34f); sleep(2000) }
         step("09-back-from-export") { device.pressBack(); sleep(1200) }
 
         step("10-bell") { tapText("الإشعارات", "Notifications"); sleep(1500) }
