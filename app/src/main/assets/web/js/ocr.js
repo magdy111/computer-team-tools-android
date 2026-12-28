@@ -1,0 +1,780 @@
+/* قراءة النص من ملصق العلبة (Tesseract.js محلي، بيتحمّل عند أول استخدام بس) */
+(function () {
+  let scriptPromise = null;
+  let workerPromise = null;
+  let worker = null;
+
+  function loadScript() {
+    if (window.Tesseract) return Promise.resolve(window.Tesseract);
+    if (scriptPromise) return scriptPromise;
+    scriptPromise = new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = 'vendor/tesseract/tesseract.min.js';
+      s.async = true;
+      const t = setTimeout(() => reject(new Error('ocr-script-timeout')), 30000);
+      s.onload = () => { clearTimeout(t); window.Tesseract ? resolve(window.Tesseract) : reject(new Error('ocr-script-missing')); };
+      s.onerror = () => { clearTimeout(t); reject(new Error('ocr-script-failed')); };
+      document.head.appendChild(s);
+    });
+    return scriptPromise;
+  }
+
+  function getWorker(onProgress) {
+    if (worker) return Promise.resolve(worker);
+    if (workerPromise) return workerPromise;
+    workerPromise = (async () => {
+      const T = await loadScript();
+      worker = await T.createWorker('eng', 1, {
+        workerPath: 'vendor/tesseract/worker.min.js',
+        corePath: 'vendor/tesseract/core.js',
+        langPath: 'vendor/tesseract',
+        gzip: false,
+        logger: (m) => { if (onProgress && m && m.status) onProgress(m); },
+        errorHandler: (e) => { console.warn('ocr error', e); }
+      });
+      await worker.setParameters({ tessedit_pageseg_mode: '6', preserve_interword_spaces: '1' });
+      return worker;
+    })().catch((e) => { workerPromise = null; throw e; });
+    return workerPromise;
+  }
+
+  /* ---------- preprocessing ---------- */
+  function toGray(canvas) {
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    const d = img.data;
+    const hist = new Uint32Array(256);
+    for (let i = 0; i < d.length; i += 4) {
+      const g = (d[i] * 299 + d[i + 1] * 587 + d[i + 2] * 114) / 1000;
+      d[i] = d[i + 1] = d[i + 2] = g;
+      hist[g | 0]++;
+    }
+    // تمديد التباين بين ٢٪ و٩٨٪
+    const total = d.length / 4;
+    let lo = 0, hi = 255, acc = 0;
+    for (let v = 0; v < 256; v++) { acc += hist[v]; if (acc > total * 0.02) { lo = v; break; } }
+    acc = 0;
+    for (let v = 255; v >= 0; v--) { acc += hist[v]; if (acc > total * 0.02) { hi = v; break; } }
+    const span = Math.max(1, hi - lo);
+    for (let i = 0; i < d.length; i += 4) {
+      let v = ((d[i] - lo) * 255) / span;
+      v = v < 0 ? 0 : v > 255 ? 255 : v;
+      // S-curve خفيف
+      v = 255 / (1 + Math.exp(-(v - 128) / 42));
+      d[i] = d[i + 1] = d[i + 2] = v;
+    }
+    ctx.putImageData(img, 0, 0);
+    return canvas;
+  }
+
+  function estimateSkew(canvas) {
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    const w = canvas.width, h = canvas.height;
+    const img = ctx.getImageData(0, 0, w, h).data;
+    // نقاط داكنة فقط، على شبكة خفيفة للسرعة
+    const pts = [];
+    const step = Math.max(1, Math.floor(Math.max(w, h) / 320));
+    for (let y = 0; y < h; y += step) {
+      for (let x = 0; x < w; x += step) {
+        const i = (y * w + x) * 4;
+        if (img[i] < 110) pts.push([x, y]);
+      }
+    }
+    if (pts.length < 60) return 0;
+    let best = 0, bestVar = -1;
+    for (let deg = -10; deg <= 10; deg++) {
+      const a = (deg * Math.PI) / 180;
+      const sin = Math.sin(a), cos = Math.cos(a);
+      const bins = new Int32Array(h + 2);
+      for (let k = 0; k < pts.length; k++) {
+        const yy = Math.round(-pts[k][0] * sin + pts[k][1] * cos);
+        if (yy >= 0 && yy < bins.length) bins[yy]++;
+      }
+      let mean = 0;
+      for (let i = 0; i < bins.length; i++) mean += bins[i];
+      mean /= bins.length;
+      let varr = 0;
+      for (let i = 0; i < bins.length; i++) { const dv = bins[i] - mean; varr += dv * dv; }
+      if (varr > bestVar) { bestVar = varr; best = deg; }
+    }
+    return best;
+  }
+
+  function preprocess(canvas, maxTarget) {
+    const cap = maxTarget || 2600;
+    const target = Math.min(cap, Math.max(1400, canvas.width * 2));
+    const scale = Math.min(4, Math.max(1, target / canvas.width));
+    const work = document.createElement('canvas');
+    work.width = Math.round(canvas.width * scale);
+    work.height = Math.round(canvas.height * scale);
+    const wc = work.getContext('2d', { willReadFrequently: true });
+    wc.imageSmoothingEnabled = true;
+    wc.imageSmoothingQuality = 'high';
+    wc.drawImage(canvas, 0, 0, work.width, work.height);
+    toGray(work);
+    const skew = estimateSkew(work);
+    if (Math.abs(skew) >= 1.5) {
+      const rot = document.createElement('canvas');
+      rot.width = work.width; rot.height = work.height;
+      const rc = rot.getContext('2d');
+      rc.fillStyle = '#fff';
+      rc.fillRect(0, 0, rot.width, rot.height);
+      rc.translate(rot.width / 2, rot.height / 2);
+      rc.rotate((-skew * Math.PI) / 180);
+      rc.drawImage(work, -work.width / 2, -work.height / 2);
+      return { canvas: rot, skew: skew };
+    }
+    return { canvas: work, skew: skew };
+  }
+
+  /* ---------- parsing ---------- */
+  const BRANDS = /iphone|ipad|galaxy|redmi|infinix|tecno|oppo|vivo|realme|nokia|honor|huawei|pixel|oneplus|poco|motorola|xiaomi|itel|lenovo|samsung|note|pro max|ultra|\bhot\b|\bsmart\b|\bspark\b|\bpop\b|camon|pova|phantom|\bzero\b|\bedge\b|\bneo\b|reno|xperia|moto|nord|magic|blade|axon|lg|velvet/i;
+  const COLOURS = [
+    ['deep blue', 'أزرق'], ['dark blue', 'أزرق'], ['space black', 'أسود'], ['awesome graygreen', 'رمادي'],
+    ['titanium', 'تيتانيوم'], ['graphite', 'رمادي'], ['silver', 'فضي'], ['gold', 'ذهبي'],
+    ['black', 'أسود'], ['blue', 'أزرق'], ['white', 'أبيض'], ['green', 'أخضر'], ['grey', 'رمادي'],
+    ['gray', 'رمادي'], ['purple', 'بنفسجي'], ['red', 'أحمر'], ['pink', 'وردي'], ['orange', 'برتقالي'],
+    ['أسود', 'أسود'], ['أزرق', 'أزرق'], ['أبيض', 'أبيض'], ['ذهبي', 'ذهبي'], ['أخضر', 'أخضر'], ['رمادي', 'رمادي'],
+    ['yellow', 'أصفر'], ['midnight', 'ميدنايت'], ['marble', 'رخامي'], ['celadon', 'أخضر'],
+    ['teal', 'تركواز'], ['mint', 'أخضر نعناعي'], ['navy', 'كحلي'], ['beige', 'بيج'], ['brown', 'بني'],
+    ['cream', 'كريمي'], ['violet', 'بنفسجي'], ['lilac', 'بنفسجي'], ['indigo', 'كحلي'], ['olive', 'زيتي'],
+    ['rose', 'وردي'], ['sky', 'أزرق فاتح'], ['champagne', 'شمبانيا'], ['platinum', 'بلاتيني'],
+    ['bronze', 'برونزي'], ['copper', 'نحاسي'], ['coral', 'مرجاني'], ['peach', 'خوخي'],
+    ['turquoise', 'تركواز'], ['aqua', 'تركواز'], ['lavender', 'لافندر'], ['sage', 'سيج'],
+    ['burgundy', 'برجندي'], ['starlight', 'ستارلايت'], ['ultramarine', 'أزرق'], ['onyx', 'أسود'],
+    ['obsidian', 'أسود'], ['emerald', 'أخضر زمردي'], ['glacier', 'جلاسيير'], ['ocean', 'أزرق'],
+    ['forest', 'أخضر'], ['space grey', 'رمادي'], ['space gray', 'رمادي'], ['deep purple', 'بنفسجي'],
+    ['awesome graygreen', 'رمادي'], ['awesome blue', 'أزرق'], ['awesome violet', 'بنفسجي'],
+    ['awesome white', 'أبيض'], ['awesome navy', 'كحلي'], ['awesome black', 'أسود'],
+    ['titanium black', 'تيتانيوم'], ['titanium gray', 'تيتانيوم'], ['titanium grey', 'تيتانيوم'],
+    ['titanium silver', 'تيتانيوم'], ['titanium blue', 'تيتانيوم']
+  ];
+
+  function cleanLine(s) {
+    let t = String(s || '');
+    t = t.replace(/(\d)\s*\|\s*(?=\d)/g, '$1|');
+    return t.replace(/[|•·]+/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+
+  const BAD_WORDS = /\b(usb|lightning|cable|adapter|charger|package|box|card|guide|warranty|recycle|paper|importer|distributor|inc\b|cupertino|contents|included|scan|learn|more|about|support|app|store|visit|www|http|eid|imei|meid|sn\b|serial|model|date|made in|origin|product|designed|california|email|e-mail|website|factory|service|\.com|@)\b/i;
+  const NON_LATIN = /[\u0400-\u04FF\u0600-\u06FF\u4E00-\u9FFF\uAC00-\uD7AF]/;
+
+  const BRAND_HEAD = /^(iphone|ipad|apple|galaxy|samsung|redmi|xiaomi|poco|infinix|tecno|itel|oppo|vivo|realme|nokia|honor|huawei|pixel|google|oneplus|motorola|lenovo|hot|smart|spark|pop|camon|pova|phantom|zero|edge|neo|reno|find|magic|nova|xperia|moto|nord|blade|axon|lg|velvet)\b/i;
+
+  const STRICT_BRAND = /iphone|ipad|galaxy|redmi|infinix|tecno|oppo|vivo|realme|nokia|honor|huawei|pixel|oneplus|poco|motorola|xiaomi|itel|lenovo|samsung|\bhot\b|\bsmart\b|\bspark\b|camon|pova|phantom|\bpad\b|\btab\b/i;
+
+  const CODE_TOKEN = /^(?:[A-Z]{2,5}\d{2,5}[A-Z]{0,4}(?:\/[A-Z]{1,3})?|[A-Z]\d{4}|SM-[A-Z0-9]+|RMX\d+|CPH\d+|MF[A-Z0-9]{3,}\/[A-Z])$/i;
+
+  function cleanName(n) {
+    let t = String(n || '');
+    t = t.replace(/\b(?:mobile|phone|cellphone)\b.*$/i, ' ');
+    const words = t.split(/\s+/).filter(Boolean).filter(w => !CODE_TOKEN.test(w) && !/^\d{5,}$/.test(w));
+    const brand = words.length ? words[0] : '';
+    const rest = words.slice(1).filter(w => {
+      if (/^[A-Z]{3,}$/.test(w)) return STRICT_BRAND.test(w);
+      if (/^[A-Za-z]{2}$/.test(w)) return true;
+      if (/^[A-Za-z]{1,3}\d{1,3}[A-Za-z]?\+?$/.test(w)) return true;
+      if (/^\d{1,3}\+$/.test(w)) return true;
+      if (/^[A-Z]$/.test(w) && /^\d/.test(words[words.indexOf(w) - 1] || '')) return true;
+      return (w.length > 2 && /[A-Za-z]/.test(w)) || /^\d{1,4}$/.test(w) || /^\d{1,2}[A-Za-z]$/.test(w);
+    });
+    if (!rest.length) return '';
+    return (brand + ' ' + rest.join(' ')).replace(/\s{2,}/g, ' ').trim();
+  }
+
+  function nameFromLine(line) {
+    if (!line) return '';
+    if (NON_LATIN.test(line)) return '';
+    if (BAD_WORDS.test(line)) return '';
+    if (!BRAND_HEAD.test(line) && !STRICT_BRAND.test(line)) return '';
+    const words = line.split(/\s+/).filter(Boolean);
+    if (words.length > 7) return '';
+    if (!BRANDS.test(line)) return '';
+    if (!/\d/.test(line) && !/pro|max|ultra|plus|lite|mini|note|fold|flip|\bse\b|\bair\b|\b5g\b|\b4g\b|\bneo\b|\bprime\b/i.test(line)) return '';
+    return cleanName(line.replace(/[^A-Za-z0-9\s\-\+]/g, ' ').replace(/\s+/g, ' ').trim());
+  }
+
+  function luhnOk(d) {
+    if (!/^\d{15}$/.test(d)) return false;
+    let sum = 0;
+    for (let i = 0; i < 15; i++) {
+      let v = d.charCodeAt(14 - i) - 48;
+      if (i % 2 === 1) { v *= 2; if (v > 9) v -= 9; }
+      sum += v;
+    }
+    return sum % 10 === 0;
+  }
+
+  /* إصلاح أرقام الـOCR: حروف اتقرأت مكان أرقام + مسافات جوه الرقم */
+  const DIGIT_FIX = { O: '0', o: '0', Q: '0', D: '0', I: '1', l: '1', i: '1', '|': '1', '!': '1', S: '5', s: '5', B: '8', Z: '2', z: '2', G: '6', b: '6', T: '7', A: '4', E: '3', g: '9', q: '9' };
+  function repairDigits(txt) {
+    const src = String(txt || '');
+    const out = [];
+    const lines = src.split(/\n/);
+    for (let li = 0; li < lines.length; li++) {
+      let L = lines[li];
+      L = L.replace(/(\d[\dOoIlSsBbZzGqQAEDT|! ]{6,}\d)/g, (run) => {
+        const compact = run.replace(/\s+/g, '');
+        if (!/^[\dOoIlSsBbZzGqQAEDT|!]+$/.test(compact)) return run;
+        const fixed = compact.replace(/[OoQDIl i|!SsBbZzGbTqA E]/g, (ch) => DIGIT_FIX[ch] !== undefined ? DIGIT_FIX[ch] : ch);
+        const digits = fixed.replace(/\D/g, '');
+        if (digits.length >= 15) return fixed;
+        return run;
+      });
+      L = L.replace(/[\w|!]{8,}/g, (w) => {
+        const digits = (w.match(/\d/g) || []).length;
+        if (digits < 5 || digits / w.length < 0.6) return w;
+        return w.replace(/[OoQDIl i|!SsBbZzGbTqA E]/g, (ch) => DIGIT_FIX[ch] !== undefined ? DIGIT_FIX[ch] : ch);
+      });
+      out.push(L);
+    }
+    return out.join('\n');
+  }
+
+  /* أرقام الـIMEI والسيريال من نص الملصق: بنعتمد على الكلمة اللي قبل الرقم (IMEI / IMEI2 / Serial) */
+  function extractIds(lines) {
+    const out = { imei1: '', imei2: '', serial: '', labeled: false };
+    const joined = lines.join('\n');
+    let flat = joined.replace(/\n/g, '  ');
+    // ضوضاء شائعة جوه الأرقام: < بدل 4 و | بدل 1 (بس لما تكون بين رقمين)
+    // رقم مقسوم بفواصل (مسافة/نقطة/شرطة): 35.3459350242385 أو 353230610242 386
+    flat = flat.replace(/\d(?:[ .\-]\d){14}/g, (m) => m.replace(/[ .\-]/g, ''));
+    // علامات غريبة جوه الرقم (زي 88954706884<4): بنحوّلها لرقم بدل ما نشيلها
+    flat = flat.replace(/(\d)[<‹«≤](?=\d)/g, '$14').replace(/(\d)[>›»](?=\d)/g, '$17');
+    flat = flat.replace(/(\d)[|Il](?=\d)/g, '$11');
+    // أرقام اتقسمت بمسافة جوه نفس الرقم (35039680455957 6) — بنلزقها لو الناتج ١٥ رقم
+    flat = flat.replace(/(\d)[ ]{1,3}(?=\d)/g, (mm, d, off, all) => {
+      let i = off;
+      while (i > 0 && /\d/.test(all[i - 1])) i--;
+      let j = off;
+      while (j < all.length && /[\d ]/.test(all[j])) j++;
+      const run = all.slice(i, j).replace(/\s+/g, '');
+      return run.length === 15 ? d : mm;
+    });
+    const found = [];
+    const re = /\d{15,}/g;
+    let m;
+    while ((m = re.exec(flat))) {
+      const run = m[0];
+      if (run.length !== 15) continue;
+      const v = run;
+      const before = flat.slice(Math.max(0, m.index - 60), m.index).toUpperCase();
+      const after = flat.slice(m.index + 15, m.index + 40).toUpperCase();
+      let slot = '';
+      if (/IMEI\s*2|IMEI2|MEID\s*2|\bIMEI\s*B\b/.test(before)) slot = 'imei2';
+      else if (/IMEI\s*1|IMEI1|IMEI\s*\/?\s*MEID|\bIMEI\s*A\b/.test(before)) slot = 'imei1';
+      else if (/IMEI\s*2|IMEI2/.test(after)) slot = 'imei1'; // الرقم اللي بعده IMEI2 يبقى الأول
+      const pref = /^(35|86|49|01)/.test(v);
+      if (!pref && !luhnOk(v)) continue;
+      found.push({ v: v, slot: slot, luhn: luhnOk(v), idx: m.index });
+    }
+    const good = found.filter(x => x.luhn);
+    const pool = good.length ? good : found;
+    pool.forEach(x => {
+      if (x.slot === 'imei1' && !out.imei1) out.imei1 = x.v;
+      else if (x.slot === 'imei2' && !out.imei2) out.imei2 = x.v;
+    });
+    const lab1 = pool.some(x => x.slot === 'imei1');
+    const lab2 = pool.some(x => x.slot === 'imei2');
+    out.labeled = !!(out.imei1 && out.imei2 && lab1 && lab2);
+    const rest = pool.filter(x => x.v !== out.imei1 && x.v !== out.imei2);
+    if (!out.imei1 && rest.length) { out.imei1 = rest.shift().v; }
+    if (!out.imei2 && rest.length) { out.imei2 = rest.shift().v; }
+    // لسه ناقص واحد؟ ندوّر على أي ١٥ رقم سليم (Luhn) في نفس النص ومختلف عن اللي معانا
+    if (!out.imei1 || !out.imei2) {
+      const anyRe = /\d{15}/g;
+      let am;
+      while ((am = anyRe.exec(flat))) {
+        const v = am[0];
+        if (v === out.imei1 || v === out.imei2) continue;
+        if (!luhnOk(v)) continue;
+        if (!out.imei1) { out.imei1 = v; continue; }
+        if (!out.imei2) { out.imei2 = v; break; }
+      }
+    }
+
+    // احتياطي أخير: أي سطر فيه IMEI → نشيل كل حاجة مش رقم، ولو طلع ١٥ رقم سليم ناخده
+    if (!out.imei1 || !out.imei2) {
+      for (let i = 0; i < lines.length; i++) {
+        const L = lines[i];
+        if (!/IME/i.test(L)) continue;
+        let after = L.replace(/^.*?IME[I1!l]?\s*[12]?\s*[:.\-]?/i, '');
+        // جوه رقم IMEI مفيش حروف: أي حرف هنا = رقم اتقرا غلط
+        after = after.replace(/B/g, '8').replace(/O/g, '0').replace(/[Il|]/g, '1').replace(/S/g, '5').replace(/Z/g, '2').replace(/G/g, '6').replace(/Q/g, '0');
+        const digs = after.replace(/\D/g, '');
+        if (digs.length !== 15 || !luhnOk(digs)) continue;
+        if (digs === out.imei1 || digs === out.imei2) continue;
+        const isTwo = /IME[I1!l]?\s*2/i.test(L);
+        if (isTwo && !out.imei2) { out.imei2 = digs; continue; }
+        if (!out.imei1) { out.imei1 = digs; continue; }
+        if (!out.imei2) { out.imei2 = digs; }
+      }
+    }
+
+    const serialLine = /(?:\(\s*S\s*\)|S\s*\)|\(\s*5\s*\))?\s*(?:SERIAL|SERIA1|SER1AL|SER\s*NO|S\s*[\/1I|]\s*N|\bSN\b)\s*(?:NO|NUMBER|NUM|#)?\s*[:.,\-–]{0,3}\s*([A-Z0-9][A-Z0-9\-\/ ]{6,19})/i;
+    const serialWord = /serial|s\s*[\/1I|]\s*n\b|\bsn\b/i;
+    for (let i = 0; i < lines.length; i++) {
+      const L = lines[i];
+      if (!serialWord.test(L)) continue;
+      const Ljoin = L.replace(/(\d)\s+(?=\d)/g, '$1');
+      let sm = serialLine.exec(L) || serialLine.exec(Ljoin);
+      let val = sm ? sm[1] : '';
+      if (!val && lines[i + 1] && /^[A-Z0-9]{8,16}$/i.test(lines[i + 1].replace(/\s/g, ''))) {
+        val = lines[i + 1].replace(/\s/g, '');
+      }
+      val = String(val || '').replace(/\s+/g, '').replace(/[^A-Z0-9\/]/gi, '').toUpperCase();
+      if (val.length < 8 || val.length > 20) continue;
+      if (/^SM-|^MF[A-Z0-9]{3}\//.test(val)) continue;
+      if (val === out.imei1 || val === out.imei2) continue;
+      if (!/[A-Z]/.test(val) && !/\bsn\b|serial|s\/n/i.test(L)) continue;
+      out.serial = val;
+      break;
+    }
+    return out;
+  }
+
+  function parse(text) {
+    const raw = String(text || '');
+    const lines = raw.split(/\n+/).map(cleanLine).filter(Boolean);
+    const all = lines.join(' | ');
+    const out = { name: '', model: '', storage: '', ram: '', colour: '', line: '', imei1: '', imei2: '', serial: '', labeled: false };
+    let ids = extractIds(lines);
+    if (!ids.imei1 || !ids.imei2 || !ids.serial) {
+      const fixedLines = repairDigits(raw).split(/\n+/).map(cleanLine).filter(Boolean);
+      const ids2 = extractIds(fixedLines);
+      if (!ids.imei1 && ids2.imei1) ids.imei1 = ids2.imei1;
+      if (!ids.imei2 && ids2.imei2) ids.imei2 = ids2.imei2;
+      if (!ids.serial && ids2.serial) ids.serial = ids2.serial;
+      if (ids2.labeled && ids.imei1 && ids.imei2) ids.labeled = true;
+    }
+    if (ids.serial && /\dO[A-Z]{2}/.test(ids.serial)) {
+      const alt = ids.serial.replace(/(\d)O(?=[A-Z]{2})/, '$1');
+      if (alt.length >= 10) ids.serial = alt;
+    }
+    out.imei1 = ids.imei1; out.imei2 = ids.imei2; out.serial = ids.serial; out.labeled = !!ids.labeled;
+
+    const spaced = lines.join('  ');
+    const up = spaced.toUpperCase();
+    let ram = '', storage = '';
+    const num = (x) => String(x || '').replace(/[^\d]/g, '');
+    // RAM مكتوب صريح
+    const ramPats = [
+      /(\d{1,2})\s*(?:GB|G)\s*(?:OF\s*)?(?:RAM|رام)/,
+      /(?:RAM|رام)\s*[:：=]?\s*(\d{1,2})\s*(?:GB|G)?/,
+      /(\d{1,2})\s*(?:GB|G)\s*(?:EXTENDED|ممتد)/
+    ];
+    for (let k = 0; k < ramPats.length; k++) { const r = ramPats[k].exec(up); if (r) { ram = num(r[1]); break; } }
+    // التخزين مكتوب صريح
+    const romPats = [
+      /(?:ROM|STORAGE|MEMORY|ذاكرة|تخزين)\s*[:：=]?\s*(\d{2,4})\s*(GB|TB)?/,
+      /(\d{2,4})\s*(GB|TB)\s*(?:ROM|STORAGE|MEMORY|ذاكرة|تخزين)/
+    ];
+    for (let k = 0; k < romPats.length; k++) {
+      const r = romPats[k].exec(up);
+      if (r) { storage = num(r[1]) + (/TB/i.test(r[0]) ? 'TB' : ''); break; }
+    }
+    // ٦+١٢٨ أو ١٢٨+٦ بالجمع
+    if (!ram || !storage) {
+      const sum = /(\d{1,4})\s*(?:GB|G)?\s*\+\s*(\d{1,4})\s*(?:GB|G)\b/.exec(up);
+      if (sum) {
+        const a = Number(sum[1]), b = Number(sum[2]);
+        const small = Math.min(a, b), big = Math.max(a, b);
+        if (small <= 24 && big >= 32) { ram = ram || String(small); storage = storage || String(big); }
+      }
+    }
+    // 8GB 256GB (لما خط الـ| يتشال في القراءة)
+    if (!ram || !storage) {
+      const adj = /(\d{1,2})\s*GB\s+(\d{2,4})\s*GB\b/.exec(up) || /(\d{2,4})\s*GB\s+(\d{1,2})\s*GB\b/.exec(up);
+      if (adj) {
+        const a = Number(adj[1]), b = Number(adj[2]);
+        const small = Math.min(a, b), big = Math.max(a, b);
+        if (small <= 24 && big >= 32) { ram = ram || String(small); storage = storage || String(big); }
+      }
+    }
+    // 256+8 K (إنفينكس: التخزين الأول وبعده الرام)
+    if (!ram || !storage) {
+      const ksum = /(\d{2,4})\s*\+\s*(\d{1,2})\s*K\b/i.exec(up);
+      if (ksum) { storage = storage || num(ksum[1]); ram = ram || num(ksum[2]); }
+    }
+    // 128|6 أو 128/6 (التخزين الأول وبعده الرام)
+    if (!ram || !storage) {
+      const bar = /(\d{2,4})\s*GB\s*[|\/]\s*(\d{1,2})\s*GB\b/.exec(up);
+      if (bar) { storage = storage || num(bar[1]); ram = ram || num(bar[2]); }
+      const bar2 = /(\d{1,2})\s*GB\s*[|\/]\s*(\d{2,4})\s*GB\b/.exec(up);
+      if (bar2 && (!ram || !storage)) { ram = ram || num(bar2[1]); storage = storage || num(bar2[2]); }
+    }
+    // أي فاصل بين رقمين GB (| أو I أو / أو شرطة أو مسافة) — أول رقم رام والتاني مساحة
+    if (!ram || !storage) {
+      const anySep = /(\d{1,4})\s*GB\s*[^A-Za-z0-9]{1,4}\s*(\d{1,4})\s*GB\b/i.exec(up);
+      if (anySep) {
+        const a = Number(anySep[1]), b = Number(anySep[2]);
+        const small = Math.min(a, b), big = Math.max(a, b);
+        if (small <= 24 && big >= 32) { ram = ram || String(small); storage = storage || String(big); }
+      }
+    }
+    // RAM مكتوبة لوحدها والتخزين لوحده
+    if (!ram || !storage) {
+      const ramOnly = /RAM\s*[:=]?\s*(\d{1,2})\s*GB/i.exec(up) || /(\d{1,2})\s*GB\s*RAM/i.exec(up);
+      const stoOnly = /(?:STORAGE|ROM|MEMORY)\s*[:=]?\s*(\d{2,4})\s*GB/i.exec(up);
+      if (ramOnly) ram = ram || ramOnly[1];
+      if (stoOnly) storage = storage || stoOnly[1];
+    }
+    if (!storage) {
+      const sizes = [];
+      const re = /(\d{2,4})\s*(GB|TB)\b/gi;
+      let m2;
+      while ((m2 = re.exec(spaced))) sizes.push([m2[1], m2[2].toUpperCase()]);
+      if (sizes.length === 1) storage = sizes[0][0];
+      else if (sizes.length >= 2) {
+        const nums = sizes.map(x => Number(x[0]) * (x[1] === 'TB' ? 1024 : 1));
+        const maxI = nums.indexOf(Math.max.apply(null, nums));
+        storage = sizes[maxI][0] + (sizes[maxI][1] === 'TB' ? 'TB' : '');
+        for (let k = 0; k < sizes.length; k++) {
+          if (k !== maxI && nums[k] <= 24) { ram = ram || sizes[k][0]; break; }
+        }
+      }
+    }
+    const SIZES = [8, 16, 32, 64, 128, 256, 512, 1024, 2048, 4096];
+    storage = String(storage || '').replace(/TB$/i, '');
+    if (storage && SIZES.indexOf(Number(storage)) < 0) storage = '';
+    if (ram && (Number(ram) < 1 || Number(ram) > 24)) ram = '';
+    if (ram && storage && Number(ram) >= Number(storage)) { ram = ''; }
+    if (storage) out.storage = storage;
+    if (ram) out.ram = ram;
+
+    const low = all.toLowerCase().replace(/bluetooth/g, ' ');
+    for (let i = 0; i < COLOURS.length; i++) {
+      const key = COLOURS[i][0];
+      const re2 = new RegExp('(^|[^a-z])' + key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '($|[^a-z])', 'i');
+      if (re2.test(low)) { out.colour = COLOURS[i][1]; break; }
+    }
+    // لو مفيش مطابقة بالظبط: ندوّر على أقرب كلمة (حرف زيادة/ناقص أو i بدل l)
+    if (!out.colour) {
+      const tokens = low.split(/[^a-z\u0600-\u06ff]+/).filter(t => t.length >= 4);
+      const near = (a, b) => {
+        if (a === b) return true;
+        if (Math.abs(a.length - b.length) > 1) return false;
+        const norm = (x) => x.replace(/(.)\1+/g, '$1').replace(/i/g, 'l');
+        if (norm(a) === norm(b)) return true;
+        let i = 0, j = 0, diff = 0;
+        while (i < a.length && j < b.length) {
+          if (a[i] === b[j]) { i++; j++; continue; }
+          if (++diff > 1) return false;
+          if (a.length > b.length) i++;
+          else if (b.length > a.length) j++;
+          else { i++; j++; }
+        }
+        return diff + (a.length - i) + (b.length - j) <= 1;
+      };
+      for (let i = 0; i < COLOURS.length && !out.colour; i++) {
+        const key = COLOURS[i][0];
+        if (!/^[a-z ]+$/.test(key)) continue;
+        for (let t = 0; t < tokens.length; t++) {
+          if (near(tokens[t], key)) { out.colour = COLOURS[i][1]; break; }
+        }
+      }
+    }
+
+    const modelRe = /(?:MODEL|MODE1|M0DEL|الموديل)\s*(?:CODE|NO\.?|NUMBER)?\s*[:：]?\s*([A-Z0-9][A-Z0-9\-\/\.]{2,24})/i;
+    const mm = modelRe.exec(all);
+    if (mm) out.model = mm[1].replace(/[^\w\-\/\.]/g, '');
+    // لو اللي اتقرأ اسم ماركة بدل الكود، خد الكود اللي بعده
+    if (out.model) {
+      // 1 بدل حرف أو حرف بدل رقم في كود الموديل
+      out.model = out.model.replace(/^([A-Z])1([A-Z])(?=\d)/, '$1$2');
+      const hyp = /^([A-Z0-9]{2,5})-([A-Z0-9]{2,5})$/.exec(out.model);
+      if (hyp && /[A-Z]/.test(hyp[1]) && !/\d{2,}/.test(hyp[1])) {
+        out.model = hyp[1].replace(/1/g, 'I').replace(/0/g, 'O') + '-' + hyp[2];
+      }
+    }
+    // كود بشرطة جوه سطر (XT2347-1 / ALI-NX1) — يغلب المطابقة الجزئية
+    {
+      const hy = all.match(/\b[A-Z]{1,5}-?\d{2,5}(?:-\d{1,2})?\b/g);
+      if (hy && hy.length) {
+        const best = hy.slice().sort((a, b) => b.length - a.length)[0];
+        if (best.length > (out.model || '').length) out.model = best;
+      }
+    }
+    // سطر فيه كود لوحده (من غير كلمة Model) — يغلب أي مطابقة جزئية
+    {
+      for (let i = 0; i < lines.length; i++) {
+        const L = cleanLine(lines[i]).replace(/\s+/g, '').toUpperCase();
+        if (!L || L.length < 3 || L.length > 14) continue;
+        if (/^(IMEI|SN|SERIAL|COLOR|COLOUR|RAM|ROM)/i.test(L)) continue;
+        const looksCode = /^[A-Z]{1,5}-?\d{1,5}[A-Z]{0,2}(-\d{1,2})?$/.test(L) || /^\d{4,5}[A-Z]{2,8}\d{0,2}[A-Z]{0,2}$/.test(L) || /^(SM|RMX|CPH)[A-Z0-9\-\/]+$/.test(L);
+        if (looksCode && L.length > (out.model || '').length) { out.model = L; }
+        if (looksCode) break;
+      }
+    }
+    if (out.model && /^(TECNO|INFINIX|ITEL|OPPO|VIVO|HONOR|HUAWEI|NOKIA|SAMSUNG|XIAOMI|REDMI|POCO|REALME|ONEPLUS)$/i.test(out.model)) {
+      const m2 = /(?:MODEL|MODE1|M0DEL|الموديل)\s*[:：]?\s*(?:TECNO|INFINIX|ITEL|OPPO|VIVO|HONOR|HUAWEI|NOKIA|SAMSUNG|XIAOMI|REDMI|POCO|REALME|ONEPLUS)\s+([A-Z0-9][A-Z0-9\-\/\.]{1,24})/i.exec(all);
+      if (m2) out.model = m2[1].replace(/[^\w\-\/\.]/g, '');
+    }
+    if (!out.model) {
+      const codes = all.match(/\b(?:SM-[A-Z0-9]{3,}(?:\/[A-Z0-9]+)?|RMX\d{4,6}|CPH\d{4,5}|[A-Z0-9]{2,5}-[A-Z0-9]{2,5}(?:-\d{1,2})?|\d{4,5}[A-Z]{2,8}\d{0,2}[A-Z]{0,2}|[A-Z]{1,4}\d{1,5}[A-Z]?(?:\/[A-Z]{2,3})?|[A-Z]\d{4})\b/g);
+      if (codes && codes.length) out.model = codes.slice().sort((a, b) => b.length - a.length)[0];
+    }
+
+    for (let i = 0; i < lines.length; i++) {
+      const L = lines[i];
+      if (/(GB|TB)\b/i.test(L) && BRANDS.test(L)) {
+        const lead = /^([A-Z0-9]{3,12}\/[A-Z]{1,2})\s+/i.exec(L);
+        if (lead) out.model = lead[1].toUpperCase();
+        let s = L;
+        s = s.replace(/^[A-Z0-9]{3,10}\/[A-Z]{1,2}\s+/i, '');
+        s = s.replace(/\b(?:SM-[A-Z0-9]{3,}(?:\/[A-Z0-9]+)?|MF[A-Z0-9]{3,}\/[A-Z])\b/gi, ' ');
+        s = s.replace(/\b\d{1,4}\s*(GB|TB)\b/gi, ' ');
+        s = s.replace(/\b(?:RAM|ROM|STORAGE|MEMORY|Model|MODEL)\b/gi, ' ');
+        s = s.replace(/\bA\d{4}\b/g, ' ');
+        const parts = s.split(/[,،]/).map(cleanLine).filter(Boolean);
+        let namePart = '';
+        for (let k = 0; k < parts.length; k++) {
+          if (BRANDS.test(parts[k])) { namePart = parts[k]; break; }
+        }
+        if (!namePart && parts.length) namePart = parts[0];
+        for (let k = 0; k < COLOURS.length; k++) {
+          namePart = namePart.replace(new RegExp('\\s*' + COLOURS[k][0] + '\\s*$', 'i'), ' ');
+        }
+        const nm = nameFromLine(cleanLine(namePart).replace(/^[-–—:.,]+|[-–—:.,]+$/g, '').trim());
+        if (nm) { out.name = nm; out.line = L; break; }
+      }
+    }
+    if (!out.name) {
+      for (let i = 0; i < lines.length; i++) {
+        if (!/mobile\s*phone/i.test(lines[i])) continue;
+        const segs = lines[i].split(/mobile\s*phone/i);
+        for (let k = 0; k < segs.length; k++) {
+          const nm = nameFromLine(cleanLine(segs[k]));
+          if (nm) { out.name = nm; out.line = lines[i]; break; }
+        }
+        if (out.name) break;
+      }
+    }
+    if (!out.name) {
+      for (let i = 0; i < lines.length; i++) {
+        const nm = nameFromLine(lines[i]);
+        if (nm) { out.name = nm; out.line = lines[i]; break; }
+      }
+    }
+    // السطر اللي بعد اسم ماركة لوحده (VIVO / LG / OPPO) هو الاسم السوقي
+    if (!out.name) {
+      const PURE_BRAND = /^(vivo|lg|oppo|samsung|apple|xiaomi|redmi|poco|infinix|tecno|itel|realme|nokia|honor|huawei|motorola|sony|oneplus|lenovo|google|asus|tcl|alcatel)$/i;
+      for (let i = 1; i < lines.length; i++) {
+        if (!PURE_BRAND.test(cleanLine(lines[i - 1]))) continue;
+        const cand = cleanLine(lines[i]);
+        if (!cand || cand.length > 32) continue;
+        if (/(IMEI|S\/N|SERIAL|MODEL|COLOR|COLOUR|GB|TB)/i.test(cand)) continue;
+        const words = cand.split(/\s+/);
+        if (words.length > 4) continue;
+        if (!/\d/.test(cand) && !/[A-Za-z]{3,}/.test(cand)) continue;
+        out.name = cand.replace(/\b([A-Z])O(\d)\b/g, '$10$2');
+        out.line = lines[i];
+        break;
+      }
+    }
+    /* بروفايل الماركة من النص: لو فيه كود مطابق لنمط الماركة، هو الكود وخلاص
+       (يمنع إن اسم زي «Y17s» يتحوّل لكود والاسم يضيع) */
+    let lockedModel = '';
+    try {
+      const BP0 = window.BRAND_PROFILES;
+      if (BP0) {
+        const own = out.model ? BP0.byCode(out.model) : null;
+        if (own && BP0.isCode(own, out.model)) {
+          lockedModel = out.model;           /* كود سليم بالفعل — متغيّروش */
+        } else {
+          const pr0 = BP0.byText(all);
+          if (pr0) { const a0 = BP0.best(all, pr0); if (a0) { lockedModel = a0; out.model = a0; } }
+        }
+      }
+    } catch (e) {}
+    // كود ملزوق في سطر الاسم: أي توكن شكله كود (حروف+أرقام) ونستخرجه ونشيله
+    if (out.name && out.line) {
+      const toksAll = cleanLine(out.line).split(/\s+/).filter(Boolean);
+      for (let i = toksAll.length - 1; i >= 1; i--) {
+        const raw = toksAll[i];
+        const up = raw.toUpperCase();
+        if (up.length < 4 || up.length > 12) continue;
+        if (!/[A-Z]/.test(up) || !/\d/.test(up)) continue;
+        if (/^(GB|TB|RAM|ROM|IMEI|SN|MODEL|COLOR|COLOUR|5G|4G)$/.test(up)) continue;
+        if (lockedModel && up !== lockedModel) continue;
+        const took = (!out.model || up.length > out.model.length);
+        if (took) out.model = up;
+        if (took) {
+          out.name = out.name.replace(new RegExp('\\s+' + raw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*$', 'i'), '').trim();
+          break;
+        }
+      }
+    }
+    // كود ملزوق في سطر الاسم (Itel P40 P662L) — نستخرجه ونشيله من الاسم
+    if (out.name && out.line) {
+      const toks = cleanLine(out.line).split(/\s+/);
+      for (let i = 0; i < toks.length; i++) {
+        const up = toks[i].toUpperCase();
+        if (/^[A-Z]{1,5}-?\d{2,5}[A-Z]{0,2}(-\d{1,2})?$/.test(up) && up.length >= 4) {
+          if (lockedModel && up !== lockedModel) continue;
+          if (!out.model || up.length > out.model.length) {
+            out.model = up;
+            out.name = out.name.replace(new RegExp('\\s+' + toks[i].replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*$', 'i'), '').trim();
+            break;
+          }
+          continue;
+        }
+      }
+    }
+    if (out.name) {
+      // كود الموديل ملزوق في آخر الاسم؟ شيله
+      if (out.model) {
+        const esc = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        out.name = out.name.replace(new RegExp('\\s+' + esc(out.model) + '\\s*$', 'i'), '').trim();
+        const head = out.model.split('-')[0];
+        if (head && head.length >= 4) out.name = out.name.replace(new RegExp('\\s+' + esc(head) + '\\s*$', 'i'), '').trim();
+      }
+      out.name = out.name.replace(/\b([A-Z])O(\d)\b/g, '$10$2').replace(/\b([A-Z])O(\d)(?=\b)/g, '$10$2').replace(/(\d)O\b/g, '$10');
+      for (let k = 0; k < COLOURS.length; k++) {
+        out.name = out.name.replace(new RegExp('\\s+' + COLOURS[k][0] + '\\s*$', 'i'), ' ').trim();
+      }
+      out.name = out.name.replace(/\s{2,}/g, ' ').trim();
+      // شيل كلمات مش جزء من الاسم السوقي (Apple / Natural / Titanium / 5G ...)
+      const NOISE = /(?:^|\s)(?:apple|natural|titanium|edition|dual|sim|single|global version|ds|nfc)(?=\s|$)/gi;
+      for (let k2 = 0; k2 < 3; k2++) {
+        const before = out.name;
+        out.name = out.name.replace(NOISE, ' ').replace(/\s{2,}/g, ' ').trim();
+        for (let ci = 0; ci < COLOURS.length; ci++) {
+          const kk = COLOURS[ci][0];
+          if (!/^[a-z ]+$/.test(kk)) continue;
+          out.name = out.name.replace(new RegExp('\\s+' + kk.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*$', 'i'), '').trim();
+        }
+        if (out.name === before) break;
+      }
+    }
+    /* بروفايل الماركة: الكود لازم يطابق نمط الماركة، والكود المتولّد من الاسم نفسه مرفوض */
+    try {
+      const BP = window.BRAND_PROFILES;
+      if (BP) {
+        /* كود ناقص بادئة حرفية موجودة في النص (ES54 → XQ-ES54) */
+        if (out.model && /^[A-Z]{2}\d{2,4}[A-Z]?$/i.test(out.model)) {
+          const mp = new RegExp('\\b([A-Z]{1,4}-)' + out.model + '\\b', 'i').exec(all);
+          if (mp) out.model = (mp[1] + out.model).toUpperCase();
+        }
+        const prof = BP.byCode(out.model) || BP.byText(all) || (out.name ? BP.byText(out.name) : null);
+        if (prof) {
+          out.brandProfile = prof.id;
+          /* كود ملزوق في آخر الاسم (Xperia 5 V XQ-CQ54 / Pixel 9 G3T6C) */
+          if (out.name) {
+            const toks = out.name.split(/\s+/).filter(Boolean);
+            const last = toks[toks.length - 1];
+            if (toks.length > 1 && last && BP.isCode(prof, last)) {
+              out.name = toks.slice(0, -1).join(' ').trim();
+              if (!out.model || !BP.isCode(prof, out.model)) out.model = last.toUpperCase();
+            }
+          }
+          const alt = BP.best(all, prof);
+          if (out.model && BP.fromName(out.model, out.name)) out.model = alt || '';
+          else if (out.model && !BP.isCode(prof, out.model) && alt) out.model = alt;
+          else if (!out.model && alt) out.model = alt;
+          /* إصلاح O/0 في أكواد شاومي (23127PNOCG → 23127PN0CG) */
+          if (prof.id === 'xiaomi' && out.model) {
+            const mx = /^(\d{4,5}[A-Z]{2,3})O([A-Z]{2,4})$/.exec(out.model.toUpperCase());
+            if (mx) out.model = mx[1] + '0' + mx[2];
+          }
+          /* كود سوني ناقص البادئة: ES54 → XQ-ES54 */
+          if (prof.id === 'sony' && out.model && /^[A-Z]{2}\d{2}$/.test(out.model)) {
+            const full = new RegExp('XQ-' + out.model + '\\b', 'i').exec(all);
+            if (full) out.model = full[0].toUpperCase();
+          }
+        }
+      }
+    } catch (e) {}
+    return out;
+  }
+
+  function hasFields(f) {
+    return !!(f && (f.name || f.model || f.storage || f.colour || f.imei1 || f.imei2 || f.serial));
+  }
+
+  function score(t) {
+    const s = String(t || '');
+    let v = 0;
+    v += Math.min(12, (s.match(/\d{5,}/g) || []).length * 3);
+    v += Math.min(6, (s.match(/[A-Za-z]{3,}/g) || []).length);
+    return v;
+  }
+
+  function rotateCanvas(src, deg) {
+    const c = document.createElement('canvas');
+    const swap = deg === 90 || deg === 270;
+    c.width = swap ? src.height : src.width;
+    c.height = swap ? src.width : src.height;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, c.width, c.height);
+    ctx.translate(c.width / 2, c.height / 2);
+    ctx.rotate((deg * Math.PI) / 180);
+    ctx.drawImage(src, -src.width / 2, -src.height / 2);
+    return c;
+  }
+
+  async function recognize(canvas, onProgress, opts) {
+    const pre = preprocess(canvas, opts && opts.target);
+    const w = await getWorker(onProgress);
+    const first = await w.recognize(pre.canvas);
+    let best = {
+      text: (first && first.data && first.data.text) || '',
+      conf: (first && first.data && first.data.confidence) || 0,
+      rot: 0,
+      fields: parse((first && first.data && first.data.text) || '')
+    };
+    let bestScore = score(best.text) + (hasFields(best.fields) ? 12 : 0);
+
+    const tryRot = !(opts && opts.rotations === false);
+    if (!hasFields(best.fields) && tryRot) {
+      for (const deg of [90, 270, 180]) {
+        if (onProgress) onProgress({ status: 'rotating', progress: 0 });
+        const r2 = await w.recognize(rotateCanvas(pre.canvas, deg));
+        const t2 = (r2 && r2.data && r2.data.text) || '';
+        const f2 = parse(t2);
+        const sc2 = score(t2) + (hasFields(f2) ? 12 : 0);
+        if (sc2 > bestScore) {
+          bestScore = sc2;
+          best = { text: t2, conf: (r2 && r2.data && r2.data.confidence) || 0, rot: deg, fields: f2 };
+        }
+        if (hasFields(f2)) break;
+      }
+    }
+    // قراءة تأكيد تانية بمقاس مختلف: رقم اتقرأ مرة واحدة بس يبقى «مش متأكد»
+    if (tryRot && !(opts && opts.confirm === false) && (best.fields.imei1 || best.fields.imei2)) {
+      try {
+        const up = document.createElement('canvas');
+        up.width = Math.round(pre.canvas.width * 1.4);
+        up.height = Math.round(pre.canvas.height * 1.4);
+        const uc = up.getContext('2d');
+        uc.imageSmoothingEnabled = true;
+        uc.imageSmoothingQuality = 'high';
+        uc.drawImage(pre.canvas, 0, 0, up.width, up.height);
+        const r4 = await w.recognize(up);
+        const t4 = (r4 && r4.data && r4.data.text) || '';
+        const flat4 = t4.replace(/\s+/g, '');
+        const f4 = parse(t4);
+        const un = { imei1: false, imei2: false };
+        ['imei1', 'imei2'].forEach((k) => {
+          const v = best.fields[k];
+          if (!v) return;
+          if (flat4.indexOf(v) >= 0) return;
+          if (f4[k] === v) return;
+          un[k] = true;
+        });
+        best.fields.imeiUnsure = un;
+      } catch (e) { /* لو القراءة التانية فشلت، بنسيب النتيجة زي ما هي */ }
+    }
+    return { text: best.text, fields: best.fields, skew: pre.skew, confidence: best.conf, rot: best.rot };
+  }
+
+  window.OCR = {
+    recognize: recognize,
+    parse: parse,
+    extractIds: extractIds,
+    preprocess: preprocess,
+    warm: () => getWorker(),
+    isLoaded: () => !!worker
+  };
+})();
