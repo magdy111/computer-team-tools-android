@@ -76,12 +76,25 @@ class EmulatorFlowTest {
 
     private fun step(name: String, block: () -> Unit) {
         log.appendLine("=== $name")
-        try { block(); log.appendLine("ok") } catch (t: Throwable) {
+        try {
+            if (!name.startsWith("01")) ensureForeground()
+            block(); log.appendLine("ok")
+        } catch (t: Throwable) {
             log.appendLine("FAIL ${t.javaClass.simpleName}: ${t.message}")
         }
         sleep(700)
         shot(name)
         dump(name)
+    }
+
+    /** pressBack can finish the activity, so bring the app back before the next step. */
+    private fun ensureForeground() {
+        val cur = device.currentPackageName
+        if (cur != pkg) {
+            log.appendLine("relaunch (was $cur)")
+            launch()
+            sleep(2500)
+        }
     }
 
     /** Tap by visible text, trying Arabic then English, and log what happened. */
