@@ -48,9 +48,12 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back emulated -camera-front emulated
           script: |
             adb install -r -t app/build/outputs/apk/debug/app-debug.apk
-            adb shell mkdir -p /sdcard/Download/devicelog-ci
+            adb shell mkdir -p /sdcard/Download/devicelog-ci /sdcard/Pictures
+            adb push ci-assets/. /sdcard/Pictures/ || true
+            for f in $(ls ci-assets 2>/dev/null); do adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Pictures/$f || true; done
             gradle :app:connectedDebugAndroidTest --no-daemon || true
             adb pull /sdcard/Download/devicelog-ci ./ci-artifacts || true
+            adb pull /sdcard/Download/devicelog-ci-read ./ci-artifacts-read || true
             adb shell dumpsys activity activities > ./ci-artifacts/activity.txt || true
             adb logcat -d -v time > ./ci-artifacts/logcat.txt || true
 
@@ -60,7 +63,8 @@ jobs:
           mkdir -p ci-artifacts/reports
           cp -r app/build/reports/androidTests/connected/* ci-artifacts/reports/ 2>/dev/null || true
           cp -r app/build/outputs/androidTest-results/connected/* ci-artifacts/reports/ 2>/dev/null || true
-          ls -laR ci-artifacts | head -100
+          mkdir -p ci-artifacts-read
+          ls -laR ci-artifacts ci-artifacts-read | head -120
 
       - name: Upload artifacts
         if: always()
@@ -70,11 +74,19 @@ jobs:
           path: ci-artifacts
           retention-days: 30
 
+      - name: Upload read artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: devicelog-read-${{ github.run_number }}
+          path: ci-artifacts-read
+          retention-days: 30
+
       - name: Commit artifacts back to the repo
         if: always()
         run: |
           git config user.name "devicelog-ci"
           git config user.email "ci@users.noreply.github.com"
-          git add -A ci-artifacts
+          git add -A ci-artifacts ci-artifacts-read
           git commit -m "ci: emulator run ${{ github.run_number }}" || echo "nothing to commit"
           git push || echo "push failed"
