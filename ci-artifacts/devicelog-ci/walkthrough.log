@@ -1,0 +1,40 @@
+=== 01-launch
+ok
+=== 02-home
+ok
+=== 03-tab-list
+tap MISSED القائمة | List
+ok
+=== 04-tab-team
+tap MISSED الفريق | Team
+ok
+=== 05-tab-scan
+tap MISSED سكان | Scan
+ok
+=== 06-tab-send
+tap MISSED إرسال | Send
+ok
+=== 07-export
+tap MISSED تصدير وإرسال | Export and send
+ok
+=== 08-back
+ok
+=== 09-bell
+tap 'Notifications' -> Notifications
+ok
+=== 10-settings
+tap MISSED الإعدادات | Settings
+ok
+=== 11-language
+tap MISSED EN | AR
+ok
+=== 12-camera-path
+tap MISSED التقاط بالكاميرا | Take a photo
+ok
+=== 13-after-camera
+ok
+=== 14-photos-path
+tap MISSED من الصور | From photos
+ok
+=== 15-photos-ui
+ok

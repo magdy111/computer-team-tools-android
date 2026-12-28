@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<testsuite name="com.matbo.imeilog.EmulatorFlowTest" tests="1" failures="0" errors="0" skipped="0" time="20.285" timestamp="2026-12-28T07:09:32" hostname="localhost">
+  <properties>
+    <property name="device" value="emulator-5554 - 11" />
+    <property name="flavor" value="" />
+    <property name="project" value=":app" />
+  </properties>
+  <testcase name="walkthrough" classname="com.matbo.imeilog.EmulatorFlowTest" time="19.484" />
+</testsuite>

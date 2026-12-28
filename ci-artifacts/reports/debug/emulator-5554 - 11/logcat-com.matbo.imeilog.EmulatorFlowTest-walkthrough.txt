@@ -1,0 +1,637 @@
+12-28 07:09:11.807  5519  5539 I TestRunner: started: walkthrough(com.matbo.imeilog.EmulatorFlowTest)
+12-28 07:09:11.810  5519  5539 I UiDevice: Creating a new instance, old instance exists: false
+12-28 07:09:11.816  1365  5389 I Icing   : Indexing done com.google.android.gms-internal.3p:MobileApplication [CONTEXT service_id=21 ]
+12-28 07:09:11.817  1365  5389 I Icing   : Indexing com.google.android.gms-apps from com.google.android.gms [CONTEXT service_id=21 ]
+12-28 07:09:11.818  1365  5389 I Icing   : Indexing done com.google.android.gms-apps [CONTEXT service_id=21 ]
+12-28 07:09:11.825  1365  5389 I Icing   : Indexing com.google.android.gms-apps from com.google.android.gms [CONTEXT service_id=21 ]
+12-28 07:09:11.826  1365  5389 I Icing   : Indexing done com.google.android.gms-apps [CONTEXT service_id=21 ]
+12-28 07:09:11.840  5519  5541 V UiAutomation: Init UiAutomation@a4d39b7[id=1, flags=0]
+12-28 07:09:11.848  5519  5539 D UiDevice: Setting accessibility service flags: 65618
+12-28 07:09:11.887   496   530 D EventSequenceValidator: Transition from INIT to INTENT_STARTED
+12-28 07:09:11.935  5519  5539 D UiDevice: Waiting 30000ms for SearchCondition[hasObject=BySelector [PKG='\Qcom.matbo.imeilog.debug\E']].
+12-28 07:09:11.935  5519  5539 D UiDevice: Searching for node with selector: BySelector [PKG='\Qcom.matbo.imeilog.debug\E'].
+12-28 07:09:11.937   496   530 D EventSequenceValidator: Transition from INTENT_STARTED to ACTIVITY_LAUNCHED
+12-28 07:09:12.012   905  1925 E FrameEvents: updateAcquireFence: Did not find frame.
+12-28 07:09:12.058  5519  5549 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+12-28 07:09:12.064  5519  5549 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-28 07:09:12.068  5519  5549 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-28 07:09:12.077   694   694 V AvrcpMediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-28 07:09:12.077   694   694 D AvrcpMediaPlayerList: Name of package changed: com.google.android.setupwizard
+12-28 07:09:12.082   496   590 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS |
+12-28 07:09:12.083   723   751 I PermissionControllerServiceImpl: Updating user sensitive for uid 10117
+12-28 07:09:12.086  5519  5519 D LifecycleMonitor: Lifecycle status change: com.matbo.imeilog.web.WebShellActivity@9e9fea7 in: PRE_ON_CREATE
+12-28 07:09:12.111  5519  5519 I WebViewFactory: Loading com.google.android.webview version 83.0.4103.106 (code 410410686)
+12-28 07:09:12.118  5519  5519 I o.imeilog.debu: The ClassLoaderContext is a special shared library.
+12-28 07:09:12.118  5519  5519 D nativeloader: classloader namespace configured for unbundled product apk. library_path=/product/app/WebViewGoogle/lib/x86_64:/product/app/WebViewGoogle/WebViewGoogle.apk!/lib/x86_64:/product/app/TrichromeLibrary/TrichromeLibrary.apk!/lib/x86_64:/product/lib64:/system/product/lib64
+12-28 07:09:12.121  1164  5356 I Fitness : OnPackageChangedOperation got intent: Intent { act=android.intent.action.PACKAGE_CHANGED dat=package:com.google.android.setupwizard flg=0x45000010 cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) } [CONTEXT service_id=17 ]
+12-28 07:09:12.123  1040  1040 D CarrierSvcBindHelper: No carrier app for: 0
+12-28 07:09:12.139   694   694 V AvrcpMediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-28 07:09:12.139   694   694 D AvrcpMediaPlayerList: Name of package changed: com.google.android.gms
+12-28 07:09:12.140   496   590 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS |
+12-28 07:09:12.146  5519  5519 I o.imeilog.debu: The ClassLoaderContext is a special shared library.
+12-28 07:09:12.146  5519  5519 D nativeloader: classloader namespace configured for unbundled product apk. library_path=/product/app/WebViewGoogle/lib/x86_64:/product/app/WebViewGoogle/WebViewGoogle.apk!/lib/x86_64:/product/app/TrichromeLibrary/TrichromeLibrary.apk!/lib/x86_64:/product/lib64:/system/product/lib64
+12-28 07:09:12.151  1164  5356 I Fitness : FitCleanupIntentOperation received Intent android.intent.action.PACKAGE_CHANGED [CONTEXT service_id=17 ]
+12-28 07:09:12.153  1040  1040 D CarrierSvcBindHelper: No carrier app for: 0
+12-28 07:09:12.171   694   694 V AvrcpMediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-28 07:09:12.171   694   694 D AvrcpMediaPlayerList: Name of package changed: com.google.android.videos
+12-28 07:09:12.180  1164  4286 I Fitness : OnPackageChangedOperation got intent: Intent { act=android.intent.action.PACKAGE_CHANGED dat=package:com.google.android.gms flg=0x45000010 cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) } [CONTEXT service_id=17 ]
+12-28 07:09:12.182  1040  1040 D CarrierSvcBindHelper: No carrier app for: 0
+12-28 07:09:12.187   496   590 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS |
+12-28 07:09:12.197   496   590 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS |
+12-28 07:09:12.197   694   694 V AvrcpMediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-28 07:09:12.197   694   694 D AvrcpMediaPlayerList: Name of package changed: com.google.android.projection.gearhead
+12-28 07:09:12.213  5519  5556 I cr_VariationsUtils: Requesting new seed from IVariationsSeedServer
+12-28 07:09:12.236  1365  1775 I Icing   : updateResources: need to parse abvr{com.google.android.gms} [CONTEXT service_id=21 ]
+12-28 07:09:12.238  1040  1040 D CarrierSvcBindHelper: No carrier app for: 0
+12-28 07:09:12.245  5519  5519 I cr_LibraryLoader: Loaded native library version number "83.0.4103.106"
+12-28 07:09:12.247  5519  5519 I cr_CachingUmaRecorder: Flushed 3 samples from 3 histograms.
+12-28 07:09:12.248  1164  4286 I Fitness : FitCleanupIntentOperation received Intent android.intent.action.PACKAGE_CHANGED [CONTEXT service_id=17 ]
+12-28 07:09:12.257   723   751 I PermissionControllerServiceImpl: Updating user sensitive for uid 10121
+12-28 07:09:12.267   285   285 D Zygote  : Forked child process 5559
+12-28 07:09:12.273  5559  5559 W webview_servic: Unexpected CPU variant for X86 using defaults: x86_64
+12-28 07:09:12.275  1164  5148 I Fitness : OnPackageChangedOperation got intent: Intent { act=android.intent.action.PACKAGE_CHANGED dat=package:com.google.android.videos flg=0x45000010 cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) } [CONTEXT service_id=17 ]
+12-28 07:09:12.282   398   409 I adbd    : jdwp connection from 5559
+12-28 07:09:12.286  1164  1164 I GeofencerStateMachine: sendQueryLocationOptIn
+12-28 07:09:12.286  1164  2597 I GeofencerStateMachine: Network location disabled.
+12-28 07:09:12.292  1164  4286 I Fitness : FitCleanupIntentOperation received Intent android.intent.action.PACKAGE_CHANGED [CONTEXT service_id=17 ]
+12-28 07:09:12.323  1824  2282 I PBSessionCacheImpl: Deleted sessionId[8023835277968952] from persistence.
+12-28 07:09:12.339  5519  5519 E chromium: [ERROR:filesystem_posix.cc(62)] mkdir /data/user/0/com.matbo.imeilog.debug/cache/WebView/Crashpad: No such file or directory (2)
+12-28 07:09:12.339  5559  5559 I webview_servic: The ClassLoaderContext is a special shared library.
+12-28 07:09:12.340  5559  5559 D nativeloader: classloader namespace configured for unbundled product apk. library_path=/product/app/WebViewGoogle/lib/x86:/product/app/WebViewGoogle/WebViewGoogle.apk!/lib/x86:/product/app/TrichromeLibrary/TrichromeLibrary.apk!/lib/x86:/product/lib:/system/product/lib
+12-28 07:09:12.341  5559  5559 I webview_servic: The ClassLoaderContext is a special shared library.
+12-28 07:09:12.342  5559  5559 D nativeloader: classloader namespace configured for unbundled product apk. library_path=/product/app/WebViewGoogle/lib/x86:/product/app/WebViewGoogle/WebViewGoogle.apk!/lib/x86:/product/app/TrichromeLibrary/TrichromeLibrary.apk!/lib/x86:/product/lib:/system/product/lib
+12-28 07:09:12.346   723   751 I PermissionControllerServiceImpl: Updating user sensitive for uid 10143
+12-28 07:09:12.346   723   751 I PermissionControllerServiceImpl: Updating user sensitive for uid 10115
+12-28 07:09:12.363  1824  2186 W SearchServiceCore: Abort, client detached.
+12-28 07:09:12.369  1824  2186 I MicroDetectionState: Should stop hotword detection immediately - false
+12-28 07:09:12.383  5519  5519 I TetheringManager: registerTetheringEventCallback:com.matbo.imeilog.debug
+12-28 07:09:12.385   916   916 D Zygote  : Forked child process 5584
+12-28 07:09:12.393  5559  5559 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-28 07:09:12.394  5559  5559 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-28 07:09:12.401  5584  5584 W ocessService0:: Unexpected CPU variant for X86 using defaults: x86_64
+12-28 07:09:12.406   496   537 E system_server: No package ID 7f found for ID 0x7f080198.
+12-28 07:09:12.406   496   537 E system_server: No package ID 7f found for ID 0x7f1303e1.
+12-28 07:09:12.406   496   537 E system_server: No package ID 7f found for ID 0x7f1303de.
+12-28 07:09:12.407   496   537 E system_server: No package ID 7f found for ID 0x7f08019a.
+12-28 07:09:12.407   496   537 E system_server: No package ID 7f found for ID 0x7f1303e2.
+12-28 07:09:12.407   496   537 E system_server: No package ID 7f found for ID 0x7f1303df.
+12-28 07:09:12.407   496   537 E system_server: No package ID 7f found for ID 0x7f08019c.
+12-28 07:09:12.407   496   537 E system_server: No package ID 7f found for ID 0x7f1303e3.
+12-28 07:09:12.407   496   537 E system_server: No package ID 7f found for ID 0x7f1303e0.
+12-28 07:09:12.410  1164  1164 I GeofencerStateMachine: sendQueryLocationOptIn
+12-28 07:09:12.411  1164  4286 I Fitness : OnPackageChangedOperation got intent: Intent { act=android.intent.action.PACKAGE_CHANGED dat=package:com.google.android.projection.gearhead flg=0x45000010 cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) } [CONTEXT service_id=17 ]
+12-28 07:09:12.413  1164  2597 I GeofencerStateMachine: Network location enabled.
+12-28 07:09:12.417   398   409 I adbd    : jdwp connection from 5584
+12-28 07:09:12.419  1164  5148 I Fitness : FitCleanupIntentOperation received Intent android.intent.action.PACKAGE_CHANGED [CONTEXT service_id=17 ]
+12-28 07:09:12.424  5519  5581 W chromium: [WARNING:dns_config_service_posix.cc(341)] Failed to read DnsConfig.
+12-28 07:09:12.441  1164  2263 I NearbyDiscovery: Show notifications: 0 total, no changes since last shown, no-op. [CONTEXT service_id=49 ]
+12-28 07:09:12.449  5584  5584 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-28 07:09:12.449  5584  5584 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-28 07:09:12.451  5584  5584 I cr_ChildProcessService: Creating new ChildProcessService pid=5584
+12-28 07:09:12.491   496   506 I system_server: Background young concurrent copying GC freed 258879(12MB) AllocSpace objects, 40(1740KB) LOS objects, 40% free, 17MB/30MB, paused 7.615ms total 233.976ms
+12-28 07:09:12.508  1164  2332 I GCoreUlr: WorldUpdater received intent Intent { act=com.google.android.location.reporting.ACTION_UPDATE_WORLD cmp=com.google.android.gms/com.google.android.location.reporting.service.DispatchingService (has extras) } with receiverAction android.location.PROVIDERS_CHANGED
+12-28 07:09:12.521  5097  5172 W ConnectionTracker: Exception thrown while unbinding
+12-28 07:09:12.521  5097  5172 W ConnectionTracker: java.lang.IllegalArgumentException: Service not registered: lm@d326738
+12-28 07:09:12.521  5097  5172 W ConnectionTracker: 	at android.app.LoadedApk.forgetServiceDispatcher(LoadedApk.java:1757)
+12-28 07:09:12.521  5097  5172 W ConnectionTracker: 	at android.app.ContextImpl.unbindService(ContextImpl.java:1874)
+12-28 07:09:12.521  5097  5172 W ConnectionTracker: 	at android.content.ContextWrapper.unbindService(ContextWrapper.java:792)
+12-28 07:09:12.521  5097  5172 W ConnectionTracker: 	at ce.b(:com.google.android.gms.dynamite_measurementdynamite@201817056@20.18.17 (040800-0):1)
+12-28 07:09:12.521  5097  5172 W ConnectionTracker: 	at ce.a(:com.google.android.gms.dynamite_measurementdynamite@201817056@20.18.17 (040800-0):5)
+12-28 07:09:12.521  5097  5172 W ConnectionTracker: 	at ln.A(:com.google.android.gms.dynamite_measurementdynamite@201817056@20.18.17 (040800-0):10)
+12-28 07:09:12.521  5097  5172 W ConnectionTracker: 	at ky.a(:com.google.android.gms.dynamite_measurementdynamite@201817056@20.18.17 (040800-0):3)
+12-28 07:09:12.521  5097  5172 W ConnectionTracker: 	at dy.run(:com.google.android.gms.dynamite_measurementdynamite@201817056@20.18.17 (040800-0):2)
+12-28 07:09:12.521  5097  5172 W ConnectionTracker: 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:462)
+12-28 07:09:12.521  5097  5172 W ConnectionTracker: 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+12-28 07:09:12.521  5097  5172 W ConnectionTracker: 	at iw.run(:com.google.android.gms.dynamite_measurementdynamite@201817056@20.18.17 (040800-0):15)
+12-28 07:09:12.544  5519  5539 W UiDevice: Active window root not found.
+12-28 07:09:12.550  5519  5539 W UiDevice: Skipping null root node for window: AccessibilityWindowInfo[title=Pixel Launcher, displayId=0, id=2, type=TYPE_APPLICATION, layer=0, region=SkRegion((0,0,320,640)), bounds=Rect(0, 0 - 320, 640), focused=true, active=true, pictureInPicture=false, hasParent=false, isAnchored=false, hasChildren=false]
+12-28 07:09:12.569  5519  5519 D LifecycleMonitor: Lifecycle status change: com.matbo.imeilog.web.WebShellActivity@9e9fea7 in: CREATED
+12-28 07:09:12.570  5519  5519 D LifecycleMonitor: Lifecycle status change: com.matbo.imeilog.web.WebShellActivity@9e9fea7 in: STARTED
+12-28 07:09:12.575  1164  2332 I GCoreUlr: WorldUpdater:android.location.PROVIDERS_CHANGED: Ensuring that reporting is stopped because of reasons: (no Google accounts)
+12-28 07:09:12.580  5519  5519 D LifecycleMonitor: Lifecycle status change: com.matbo.imeilog.web.WebShellActivity@9e9fea7 in: RESUMED
+12-28 07:09:12.585   905   959 D ModelWriter: removing items from db
+12-28 07:09:12.585   905   959 D ModelWriter: java.lang.Exception
+12-28 07:09:12.585   905   959 D ModelWriter: 	at com.android.launcher3.model.ModelWriter.deleteItemsFromDatabase(SourceFile:4)
+12-28 07:09:12.585   905   959 D ModelWriter: 	at com.android.launcher3.model.BaseModelUpdateTask.deleteAndBindComponentsRemoved(SourceFile:2)
+12-28 07:09:12.585   905   959 D ModelWriter: 	at com.android.launcher3.model.PackageUpdatedTask.execute(SourceFile:158)
+12-28 07:09:12.585   905   959 D ModelWriter: 	at com.android.launcher3.model.BaseModelUpdateTask.run(SourceFile:2)
+12-28 07:09:12.585   905   959 D ModelWriter: 	at android.os.Handler.handleCallback(Handler.java:938)
+12-28 07:09:12.585   905   959 D ModelWriter: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-28 07:09:12.585   905   959 D ModelWriter: 	at android.os.Looper.loop(Looper.java:223)
+12-28 07:09:12.585   905   959 D ModelWriter: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-28 07:09:12.592  1164  2332 I GCoreUlr: Unbound from all signal providers.
+12-28 07:09:12.606  5519  5603 W o.imeilog.debu: Accessing hidden method Landroid/media/AudioManager;->getOutputLatency(I)I (greylist, reflection, allowed)
+12-28 07:09:12.616  5519  5603 W cr_media: Requires BLUETOOTH permission
+12-28 07:09:12.621  1164  2332 I GCoreUlr: DispatchingService ignoring Intent { act=android.net.wifi.WIFI_STATE_CHANGED flg=0x4000010 (has extras) } because ULR inactive
+12-28 07:09:12.624  1164  2332 I GCoreUlr: WorldUpdater received intent Intent { act=com.google.android.location.reporting.ACTION_UPDATE_WORLD cmp=com.google.android.gms/com.google.android.location.reporting.service.DispatchingService (has extras) } with receiverAction android.location.PROVIDERS_CHANGED
+12-28 07:09:12.625  5519  5630 D HostConnection: HostConnection::get() New Host Connection established 0x72ce4966fc90, tid 5630
+12-28 07:09:12.625  5519  5519 D LifecycleMonitor: Lifecycle status change: com.matbo.imeilog.web.WebShellActivity@9e9fea7 in: PAUSED
+12-28 07:09:12.627  5519  5630 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0
+12-28 07:09:12.632   166   166 I hwservicemanager: getTransport: Cannot find entry android.hardware.configstore@1.0::ISurfaceFlingerConfigs/default in either framework or device manifest.
+12-28 07:09:12.633  1164  1403 I BeaconBle: Client requested scan, settings=BleSettings [scanMode=LOW_LATENCY, callbackType=ALL_MATCHES, reportDelayMillis=0, 5 filters, 1 clients, callingClientName=Nearby] [CONTEXT service_id=111 ]
+12-28 07:09:12.635  5519  5630 D EGL_emulation: eglCreateContext: 0x72ce396ce6b0: maj 3 min 0 rcv 3
+12-28 07:09:12.636  5519  5630 D EGL_emulation: eglMakeCurrent: 0x72ce396ce6b0: ver 3 0 (tinfo 0x72cdd96d72d0) (first time)
+12-28 07:09:12.648   496   543 E libprocessgroup: AddTidToCgroup failed to write '5638'; fd=67: Invalid argument
+12-28 07:09:12.649   496   543 E libprocessgroup: Failed to add task into cgroup
+12-28 07:09:12.649   496   543 W libprocessgroup: ExecuteForTask failed for aggregate profile: Invalid argument
+12-28 07:09:12.654  5519  5539 D UiDevice: Searching for node with selector: BySelector [PKG='\Qcom.matbo.imeilog.debug\E'].
+12-28 07:09:12.655  5519  5539 W UiDevice: Active window root not found.
+12-28 07:09:12.659  5519  5539 W UiDevice: Skipping null root node for window: AccessibilityWindowInfo[title=Pixel Launcher, displayId=0, id=2, type=TYPE_APPLICATION, layer=0, region=SkRegion((0,0,320,640)), bounds=Rect(0, 0 - 320, 640), focused=true, active=true, pictureInPicture=false, hasParent=false, isAnchored=false, hasChildren=false]
+12-28 07:09:12.660  5519  5519 D LifecycleMonitor: Lifecycle status change: com.matbo.imeilog.web.SetupActivity@44b6789 in: PRE_ON_CREATE
+12-28 07:09:12.670  5519  5519 D LifecycleMonitor: Lifecycle status change: com.matbo.imeilog.web.SetupActivity@44b6789 in: CREATED
+12-28 07:09:12.671  5519  5519 D LifecycleMonitor: Lifecycle status change: com.matbo.imeilog.web.SetupActivity@44b6789 in: STARTED
+12-28 07:09:12.671  5519  5519 D LifecycleMonitor: Lifecycle status change: com.matbo.imeilog.web.SetupActivity@44b6789 in: RESUMED
+12-28 07:09:12.673  5584  5618 I cr_LibraryLoader: Loaded native library version number "83.0.4103.106"
+12-28 07:09:12.675  5584  5618 I cr_CachingUmaRecorder: Flushed 1 samples from 1 histograms.
+12-28 07:09:12.678  1164  2332 I GCoreUlr: WorldUpdater:android.location.PROVIDERS_CHANGED: Ensuring that reporting is stopped because of reasons: (no Google accounts)
+12-28 07:09:12.681  1164  1403 I BeaconBle: 'L' hardware scan: 5 filters, scanMode=2, reportdelay=0, callback type=1, #clients=1, workSource=WorkSource{10121 com.google.android.gms} [CONTEXT service_id=111 ]
+12-28 07:09:12.681  1164  1403 I BeaconBle: Starting scan on OS scanner. BT state: 12 [CONTEXT service_id=111 ]
+12-28 07:09:12.681  1164  1403 D BluetoothAdapter: isLeEnabled(): ON
+12-28 07:09:12.706  5519  5547 D HostConnection: HostConnection::get() New Host Connection established 0x72ce49672210, tid 5547
+12-28 07:09:12.709  5519  5547 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0
+12-28 07:09:12.710  5519  5547 D EGL_emulation: eglCreateContext: 0x72ce396d6b60: maj 3 min 0 rcv 3
+12-28 07:09:12.716  5519  5547 D EGL_emulation: eglMakeCurrent: 0x72ce396d6b60: ver 3 0 (tinfo 0x72cdd96ea470) (first time)
+12-28 07:09:12.725   166   166 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-28 07:09:12.725  5519  5547 I Gralloc4: mapper 4.x is not supported
+12-28 07:09:12.726  5519  5547 D HostConnection: createUnique: call
+12-28 07:09:12.726  5519  5547 D HostConnection: HostConnection::get() New Host Connection established 0x72ce496710d0, tid 5547
+12-28 07:09:12.745  5519  5547 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0
+12-28 07:09:12.760  5519  5539 D UiDevice: Searching for node with selector: BySelector [PKG='\Qcom.matbo.imeilog.debug\E'].
+12-28 07:09:12.762   694  1226 I bt_stack: [INFO:gatt_api.cc(947)] GATT_Register 975e15b0-e10d-9795-fd08-cfbbaed869dc
+12-28 07:09:12.763   694  1226 I bt_stack: [INFO:gatt_api.cc(967)] allocated gatt_if=5
+12-28 07:09:12.766  1164  1190 D BluetoothLeScanner: onScannerRegistered() - status=0 scannerId=5 mScannerId=0
+12-28 07:09:12.775  5519  5630 I VideoCapabilities: Unsupported profile 4 for video/mp4v-es
+12-28 07:09:12.785  5519  5630 W cr_MediaCodecUtil: HW encoder for video/avc is not available on this device.
+12-28 07:09:12.824  5188  5206 I s.youtube.musi: Waiting for a blocking GC ProfileSaver
+12-28 07:09:12.835  1164  2332 I GCoreUlr: Unbound from all signal providers.
+12-28 07:09:12.860  1164  1164 I GCoreUlr: Unbound from all signal providers.
+12-28 07:09:12.861  1164  1164 I GCoreUlr: Stopping handler for UlrDispSvcFast
+12-28 07:09:12.878  5519  5630 D EGL_emulation: eglCreateContext: 0x72ce396d94a0: maj 3 min 0 rcv 3
+12-28 07:09:13.042  5188  5487 W YouTubeMusic: Could not register for notifications with InnerTube:
+12-28 07:09:13.042  5188  5487 W YouTubeMusic: rff: java.util.concurrent.ExecutionException: qjl: Precondition check failed.
+12-28 07:09:13.042  5188  5487 W YouTubeMusic: 	at rex.b(PG:18)
+12-28 07:09:13.042  5188  5487 W YouTubeMusic: 	at uqp.f(PG:65)
+12-28 07:09:13.042  5188  5487 W YouTubeMusic: 	at uqp.g(PG:134)
+12-28 07:09:13.042  5188  5487 W YouTubeMusic: 	at uqp.b(PG:99)
+12-28 07:09:13.042  5188  5487 W YouTubeMusic: 	at uqn.run(Unknown Source:1)
+12-28 07:09:13.042  5188  5487 W YouTubeMusic: 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:462)
+12-28 07:09:13.042  5188  5487 W YouTubeMusic: 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+12-28 07:09:13.042  5188  5487 W YouTubeMusic: 	at ywx.run(Unknown Source:1)
+12-28 07:09:13.042  5188  5487 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-28 07:09:13.042  5188  5487 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-28 07:09:13.042  5188  5487 W YouTubeMusic: 	at pqt.run(PG:13)
+12-28 07:09:13.042  5188  5487 W YouTubeMusic: 	at java.lang.Thread.run(Thread.java:923)
+12-28 07:09:13.042  5188  5487 W YouTubeMusic: Caused by: java.util.concurrent.ExecutionException: qjl: Precondition check failed.
+12-28 07:09:13.042  5188  5487 W YouTubeMusic: 	at zsp.a(PG:135)
+12-28 07:09:13.042  5188  5487 W YouTubeMusic: 	at zsp.get(PG:91)
+12-28 07:09:13.042  5188  5487 W YouTubeMusic: 	at rex.b(PG:17)
+12-28 07:09:13.042  5188  5487 W YouTubeMusic: 	... 11 more
+12-28 07:09:13.042  5188  5487 W YouTubeMusic: Caused by: qjl: Precondition check failed.
+12-28 07:09:13.042  5188  5487 W YouTubeMusic: 	at rdu.b(PG:106)
+12-28 07:09:13.042  5188  5487 W YouTubeMusic: 	at pyo.a(PG:61)
+12-28 07:09:13.042  5188  5487 W YouTubeMusic: 	at pxo.run(Unknown Source:17)
+12-28 07:09:13.042  5188  5487 W YouTubeMusic: 	... 4 more
+12-28 07:09:13.042  5188  5487 W YouTubeMusic: Caused by: bjj
+12-28 07:09:13.042  5188  5487 W YouTubeMusic: 	at pxo.run(Unknown Source:13)
+12-28 07:09:13.042  5188  5487 W YouTubeMusic: 	... 4 more
+12-28 07:09:13.048  5188  5206 I s.youtube.musi: WaitForGcToComplete blocked ProfileSaver on ClassLinker for 223.709ms
+12-28 07:09:13.113  1887  1916 I FuseDaemon: Background concurrent copying GC freed 47125(2327KB) AllocSpace objects, 11(220KB) LOS objects, 49% free, 2187KB/4375KB, paused 12us total 102.664ms
+12-28 07:09:13.127   496   496 W system_server: Long monitor contention with owner android.bg (537) at boolean com.android.server.usage.AppStandbyController.isCarrierApp(java.lang.String)(AppStandbyController.java:1571) waiters=0 in int com.android.server.usage.AppStandbyController.getAppStandbyBucket(java.lang.String, int, long, boolean) for 497ms
+12-28 07:09:13.128   496   642 W system_server: Long monitor contention with owner android.bg (537) at boolean com.android.server.usage.AppStandbyController.isCarrierApp(java.lang.String)(AppStandbyController.java:1571) waiters=1 in boolean com.android.server.usage.AppStandbyController.isCarrierApp(java.lang.String) for 497ms
+12-28 07:09:13.135   496  1766 W system_server: Long monitor contention with owner main (496) at void com.android.server.job.controllers.QuotaController$QcHandler.handleMessage(android.os.Message)(QuotaController.java:1847) waiters=0 in android.app.job.JobInfo com.android.server.job.JobSchedulerService.getPendingJob(int, int) for 430ms
+12-28 07:09:13.140  5559  5640 I cr_VariationsUtils: Throttling seed download job
+12-28 07:09:13.147  5559  5640 I cr_VariationsUtils: Writing new seed to app's data directory
+12-28 07:09:13.172  1365  5389 I Icing   : Indexing com.google.android.gms-apps from com.google.android.gms [CONTEXT service_id=21 ]
+12-28 07:09:13.173   284   284 I Zygote  : Process 4524 exited due to signal 9 (Killed)
+12-28 07:09:13.205   496   530 D EventSequenceValidator: Transition from ACTIVITY_LAUNCHED to ACTIVITY_FINISHED
+12-28 07:09:13.205  5519  5519 I Choreographer: Skipped 30 frames!  The application may be doing too much work on its main thread.
+12-28 07:09:13.211   351   372 W ServiceManager: Permission failure: android.permission.ACCESS_SURFACE_FLINGER from uid=10167 pid=5519
+12-28 07:09:13.211   351   372 D PermissionCache: checking android.permission.ACCESS_SURFACE_FLINGER for uid=10167 => denied (115 us)
+12-28 07:09:13.216   496   540 I libprocessgroup: Successfully killed process cgroup uid 10117 pid 4524 in 44ms
+12-28 07:09:13.270  5519  5519 D LifecycleMonitor: Lifecycle status change: com.matbo.imeilog.web.WebShellActivity@9e9fea7 in: STOPPED
+12-28 07:09:13.281  1365  5389 I Icing   : Indexing done com.google.android.gms-apps [CONTEXT service_id=21 ]
+12-28 07:09:13.285   496   537 D ArtManagerInternalImpl: /data/misc/iorapd/com.matbo.imeilog.debug/63/com.matbo.imeilog.web.SetupActivity/compiled_traces/compiled_trace.pb doesn't exist
+12-28 07:09:13.296   496   537 I ActivityTaskManager: Displayed com.matbo.imeilog.debug/com.matbo.imeilog.web.SetupActivity: +1s317ms
+12-28 07:09:13.379  4718  5173 W YouTube : Could not register for notifications with InnerTube:
+12-28 07:09:13.379  4718  5173 W YouTube : abwi: java.util.concurrent.ExecutionException: aacl: Precondition check failed.
+12-28 07:09:13.379  4718  5173 W YouTube : 	at abwa.b(PG:18)
+12-28 07:09:13.379  4718  5173 W YouTube : 	at aicr.f(PG:65)
+12-28 07:09:13.379  4718  5173 W YouTube : 	at aicr.g(PG:133)
+12-28 07:09:13.379  4718  5173 W YouTube : 	at aicr.b(PG:99)
+12-28 07:09:13.379  4718  5173 W YouTube : 	at ahyh.run(Unknown Source:1)
+12-28 07:09:13.379  4718  5173 W YouTube : 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:462)
+12-28 07:09:13.379  4718  5173 W YouTube : 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+12-28 07:09:13.379  4718  5173 W YouTube : 	at aosv.run(Unknown Source:1)
+12-28 07:09:13.379  4718  5173 W YouTube : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-28 07:09:13.379  4718  5173 W YouTube : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-28 07:09:13.379  4718  5173 W YouTube : 	at zdm.run(PG:13)
+12-28 07:09:13.379  4718  5173 W YouTube : 	at java.lang.Thread.run(Thread.java:923)
+12-28 07:09:13.379  4718  5173 W YouTube : Caused by: java.util.concurrent.ExecutionException: aacl: Precondition check failed.
+12-28 07:09:13.379  4718  5173 W YouTube : 	at apmr.a(PG:135)
+12-28 07:09:13.379  4718  5173 W YouTube : 	at apmr.get(PG:89)
+12-28 07:09:13.379  4718  5173 W YouTube : 	at abwa.b(PG:17)
+12-28 07:09:13.379  4718  5173 W YouTube : 	... 11 more
+12-28 07:09:13.379  4718  5173 W YouTube : Caused by: aacl: Precondition check failed.
+12-28 07:09:13.379  4718  5173 W YouTube : 	at abuo.c(PG:106)
+12-28 07:09:13.379  4718  5173 W YouTube : 	at znq.a(PG:62)
+12-28 07:09:13.379  4718  5173 W YouTube : 	at zmp.run(Unknown Source:18)
+12-28 07:09:13.379  4718  5173 W YouTube : 	... 4 more
+12-28 07:09:13.379  4718  5173 W YouTube : Caused by: btc
+12-28 07:09:13.379  4718  5173 W YouTube : 	at zmp.run(Unknown Source:6)
+12-28 07:09:13.379  4718  5173 W YouTube : 	... 4 more
+12-28 07:09:13.500  1365  5389 I Icing   : Indexing com.google.android.gms-apps from com.google.android.gms [CONTEXT service_id=21 ]
+12-28 07:09:13.501  1365  5389 I Icing   : Indexing done com.google.android.gms-apps [CONTEXT service_id=21 ]
+12-28 07:09:13.517  1365  5389 I Icing   : Indexing com.google.android.gms-internal.3p:MobileApplication from com.google.android.gms [CONTEXT service_id=21 ]
+12-28 07:09:13.525  1365  5389 I Icing   : Indexing done com.google.android.gms-internal.3p:MobileApplication [CONTEXT service_id=21 ]
+12-28 07:09:13.548  1365  5389 I Icing   : Indexing com.google.android.gms-apps from com.google.android.gms [CONTEXT service_id=21 ]
+12-28 07:09:13.548  1365  5389 I Icing   : Indexing done com.google.android.gms-apps [CONTEXT service_id=21 ]
+12-28 07:09:13.562  5519  5533 W System  : A resource failed to call end.
+12-28 07:09:13.573  1365  5389 I Icing   : Indexing com.google.android.gms-apps from com.google.android.gms [CONTEXT service_id=21 ]
+12-28 07:09:13.574  1365  5389 I Icing   : Indexing done com.google.android.gms-apps [CONTEXT service_id=21 ]
+12-28 07:09:13.980  1164  2263 I NearbyDiscovery: Show notifications: 0 total, no changes since last shown, no-op. [CONTEXT service_id=49 ]
+12-28 07:09:14.021  5188  5222 W ConnectionTracker: Exception thrown while unbinding
+12-28 07:09:14.021  5188  5222 W ConnectionTracker: java.lang.IllegalArgumentException: Service not registered: lbw@b6a8ef3
+12-28 07:09:14.021  5188  5222 W ConnectionTracker: 	at android.app.LoadedApk.forgetServiceDispatcher(LoadedApk.java:1757)
+12-28 07:09:14.021  5188  5222 W ConnectionTracker: 	at android.app.ContextImpl.unbindService(ContextImpl.java:1874)
+12-28 07:09:14.021  5188  5222 W ConnectionTracker: 	at android.content.ContextWrapper.unbindService(ContextWrapper.java:792)
+12-28 07:09:14.021  5188  5222 W ConnectionTracker: 	at kcy.b(PG:30)
+12-28 07:09:14.021  5188  5222 W ConnectionTracker: 	at kcy.a(PG:26)
+12-28 07:09:14.021  5188  5222 W ConnectionTracker: 	at lbx.q(PG:48)
+12-28 07:09:14.021  5188  5222 W ConnectionTracker: 	at lbi.a(PG:5)
+12-28 07:09:14.021  5188  5222 W ConnectionTracker: 	at ksz.run(PG:5)
+12-28 07:09:14.021  5188  5222 W ConnectionTracker: 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:462)
+12-28 07:09:14.021  5188  5222 W ConnectionTracker: 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+12-28 07:09:14.021  5188  5222 W ConnectionTracker: 	at kyl.run(PG:26)
+12-28 07:09:14.207  1887  3038 I MediaProvider: Scanned internal due to REASON_MOUNTED, found 232 items in 5586ms, 0 inserts 226 updates 0 deletes
+12-28 07:09:14.269  1887  3038 I MediaProvider: Scanned external_primary due to REASON_MOUNTED, found 17 items in 49ms, 2 inserts 0 updates 0 deletes
+12-28 07:09:14.271  1887  3038 I MediaProvider: End Intent { act=android.intent.action.MEDIA_MOUNTED dat=file:///storage/emulated/0 flg=0x5000010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaService (has extras) }
+12-28 07:09:14.871  5519  5519 D CompatibilityChangeReporter: Compat change id reported: 147798919; UID 10167; state: ENABLED
+12-28 07:09:14.983   496   592 E ReportEncoder: No watchlist hash
+12-28 07:09:15.460   284   284 I Zygote  : Process 4552 exited due to signal 9 (Killed)
+12-28 07:09:15.476   496   540 I libprocessgroup: Successfully killed process cgroup uid 10142 pid 4552 in 43ms
+12-28 07:09:15.746  5188  5487 W YouTubeMusic: Could not register for notifications with InnerTube:
+12-28 07:09:15.746  5188  5487 W YouTubeMusic: rff: java.util.concurrent.ExecutionException: qjl: Precondition check failed.
+12-28 07:09:15.746  5188  5487 W YouTubeMusic: 	at rex.b(PG:18)
+12-28 07:09:15.746  5188  5487 W YouTubeMusic: 	at uqp.f(PG:65)
+12-28 07:09:15.746  5188  5487 W YouTubeMusic: 	at uqp.g(PG:134)
+12-28 07:09:15.746  5188  5487 W YouTubeMusic: 	at uqp.b(PG:99)
+12-28 07:09:15.746  5188  5487 W YouTubeMusic: 	at uqn.run(Unknown Source:1)
+12-28 07:09:15.746  5188  5487 W YouTubeMusic: 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:462)
+12-28 07:09:15.746  5188  5487 W YouTubeMusic: 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+12-28 07:09:15.746  5188  5487 W YouTubeMusic: 	at ywx.run(Unknown Source:1)
+12-28 07:09:15.746  5188  5487 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-28 07:09:15.746  5188  5487 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-28 07:09:15.746  5188  5487 W YouTubeMusic: 	at pqt.run(PG:13)
+12-28 07:09:15.746  5188  5487 W YouTubeMusic: 	at java.lang.Thread.run(Thread.java:923)
+12-28 07:09:15.746  5188  5487 W YouTubeMusic: Caused by: java.util.concurrent.ExecutionException: qjl: Precondition check failed.
+12-28 07:09:15.746  5188  5487 W YouTubeMusic: 	at zsp.a(PG:135)
+12-28 07:09:15.746  5188  5487 W YouTubeMusic: 	at zsp.get(PG:91)
+12-28 07:09:15.746  5188  5487 W YouTubeMusic: 	at rex.b(PG:17)
+12-28 07:09:15.746  5188  5487 W YouTubeMusic: 	... 11 more
+12-28 07:09:15.746  5188  5487 W YouTubeMusic: Caused by: qjl: Precondition check failed.
+12-28 07:09:15.746  5188  5487 W YouTubeMusic: 	at rdu.b(PG:106)
+12-28 07:09:15.746  5188  5487 W YouTubeMusic: 	at pyo.a(PG:61)
+12-28 07:09:15.746  5188  5487 W YouTubeMusic: 	at pxo.run(Unknown Source:17)
+12-28 07:09:15.746  5188  5487 W YouTubeMusic: 	... 4 more
+12-28 07:09:15.746  5188  5487 W YouTubeMusic: Caused by: bjj
+12-28 07:09:15.746  5188  5487 W YouTubeMusic: 	at pxo.run(Unknown Source:13)
+12-28 07:09:15.746  5188  5487 W YouTubeMusic: 	... 4 more
+12-28 07:09:16.122  5010  5179 D CompatibilityChangeReporter: Compat change id reported: 150939131; UID 10111; state: DISABLED
+12-28 07:09:16.502  5038  5181 D CompatibilityChangeReporter: Compat change id reported: 150939131; UID 10122; state: DISABLED
+12-28 07:09:16.596  4849  5387 D CompatibilityChangeReporter: Compat change id reported: 150939131; UID 10145; state: DISABLED
+12-28 07:09:16.941  5038  5672 I FirebaseCrash: Sending crashes
+12-28 07:09:17.238   351   372 D PermissionCache: checking android.permission.READ_FRAME_BUFFER for uid=2000 => granted (220 us)
+12-28 07:09:17.277  5519  5674 D ProfileInstaller: Installing profile for com.matbo.imeilog.debug
+12-28 07:09:17.337  5097  5169 D CompatibilityChangeReporter: Compat change id reported: 150939131; UID 10138; state: ENABLED
+12-28 07:09:17.389   166   166 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-28 07:09:17.389  5507  5518 I Gralloc4: mapper 4.x is not supported
+12-28 07:09:17.407   284   284 I Zygote  : Process 3442 exited due to signal 9 (Killed)
+12-28 07:09:17.409  5507  5518 D HostConnection: createUnique: call
+12-28 07:09:17.415  5507  5518 D HostConnection: HostConnection::get() New Host Connection established 0x75c470f79510, tid 5518
+12-28 07:09:17.428  5507  5518 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0
+12-28 07:09:17.434  5507  5676 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+12-28 07:09:17.435  5507  5676 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-28 07:09:17.436  5507  5676 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-28 07:09:17.447  5507  5676 D HostConnection: HostConnection::get() New Host Connection established 0x75c470f78250, tid 5676
+12-28 07:09:17.448   496   540 I libprocessgroup: Successfully killed process cgroup uid 10146 pid 3442 in 43ms
+12-28 07:09:17.449  5507  5676 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0
+12-28 07:09:17.450   166   166 I hwservicemanager: getTransport: Cannot find entry android.hardware.configstore@1.0::ISurfaceFlingerConfigs/default in either framework or device manifest.
+12-28 07:09:17.451  5507  5676 D EGL_emulation: eglCreateContext: 0x75c460f900e0: maj 3 min 0 rcv 3
+12-28 07:09:17.452  5507  5676 D EGL_emulation: eglMakeCurrent: 0x75c460f900e0: ver 3 0 (tinfo 0x75c400fa81f0) (first time)
+12-28 07:09:17.542  5519  5539 D UiDevice: Dumping window hierarchy to /sdcard/Download/devicelog-ci/01-launch.xml.
+12-28 07:09:17.556  5519  5539 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@c6de; boundsInParent: Rect(0, 0 - 208, 48); boundsInScreen: Rect(56, 670 - 264, 640); packageName: com.matbo.imeilog.debug; className: android.widget.Button; text: تشخيص التطبيق; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: true; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_CLICK - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null]
+12-28 07:09:17.556  5519  5539 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@ca9f; boundsInParent: Rect(0, 0 - 320, 24); boundsInScreen: Rect(0, 0 - 320, 24); packageName: com.matbo.imeilog.debug; className: android.view.View; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: android:id/statusBarBackground; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+12-28 07:09:17.560  5519  5539 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@71508; boundsInParent: Rect(0, 0 - 0, 24); boundsInScreen: Rect(160, 0 - 160, 24); packageName: com.android.systemui; className: android.widget.FrameLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: com.android.systemui:id/centered_icon_area; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+12-28 07:09:17.574   284   284 I Zygote  : Process 4644 exited due to signal 9 (Killed)
+12-28 07:09:17.617   496   540 I libprocessgroup: Successfully killed process cgroup uid 10121 pid 4644 in 45ms
+12-28 07:09:18.232  5277  5294 D CompatibilityChangeReporter: Compat change id reported: 150939131; UID 10136; state: ENABLED
+12-28 07:09:18.311  1456  1513 I PeriodicStatsRunner: PeriodicStatsRunner.call():180 call()
+12-28 07:09:18.312  1456  1513 I PeriodicStatsRunner: PeriodicStatsRunner.call():184 No submit PeriodicStats since input started.
+12-28 07:09:18.566  5010  5685 I FirebaseCrash: Sending crashes
+12-28 07:09:18.629  1164  1403 I BeaconBle: Client requested scan, settings=BleSettings [scanMode=ZERO_POWER, callbackType=ALL_MATCHES, reportDelayMillis=0, 5 filters, 1 clients, callingClientName=Nearby] [CONTEXT service_id=111 ]
+12-28 07:09:18.630  1164  1403 I BeaconBle: Stopping scan on delegate scanner. BT state: 12 [CONTEXT service_id=111 ]
+12-28 07:09:18.630  1164  1403 D BluetoothAdapter: isLeEnabled(): ON
+12-28 07:09:18.632  1164  1403 I BeaconBle: Resetting - new scanner available: true [CONTEXT service_id=111 ]
+12-28 07:09:18.632  1164  1403 I BeaconBle: ZERO_POWER is disabled. [CONTEXT service_id=111 ]
+12-28 07:09:18.632  1164  1403 I BeaconBle: 'L' hardware scan: scan stopped, no powered clients [CONTEXT service_id=111 ]
+12-28 07:09:18.873  1365  4461 I Vision  : Requesting optional module download of ocr.
+12-28 07:09:18.874  1365  4461 I Vision  : Checking for download completion for 81333 -- ocr
+12-28 07:09:18.928   496  1765 D WifiNl80211Manager: Scan result ready event
+12-28 07:09:18.929   496  1765 D WifiNative: Scan result ready event
+12-28 07:09:19.580  5519  5539 D UiDevice: Dumping window hierarchy to /sdcard/Download/devicelog-ci/02-home.xml.
+12-28 07:09:19.591  5519  5539 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@c6de; boundsInParent: Rect(0, 0 - 208, 48); boundsInScreen: Rect(56, 670 - 264, 640); packageName: com.matbo.imeilog.debug; className: android.widget.Button; text: تشخيص التطبيق; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: true; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_CLICK - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null]
+12-28 07:09:19.592  5519  5539 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@ca9f; boundsInParent: Rect(0, 0 - 320, 24); boundsInScreen: Rect(0, 0 - 320, 24); packageName: com.matbo.imeilog.debug; className: android.view.View; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: android:id/statusBarBackground; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+12-28 07:09:19.593  5519  5539 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@71508; boundsInParent: Rect(0, 0 - 0, 24); boundsInScreen: Rect(160, 0 - 160, 24); packageName: com.android.systemui; className: android.widget.FrameLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: com.android.systemui:id/centered_icon_area; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+12-28 07:09:19.594  5519  5539 D UiDevice: Retrieving node with selector: BySelector [TEXT='^.*\Qالقائمة\E.*$'].
+12-28 07:09:19.598  5519  5539 D UiDevice: Node not found with selector: BySelector [TEXT='^.*\Qالقائمة\E.*$'].
+12-28 07:09:19.598  5519  5539 D UiDevice: Retrieving node with selector: BySelector [TEXT='^.*\QList\E.*$'].
+12-28 07:09:19.605  5519  5539 D UiDevice: Node not found with selector: BySelector [TEXT='^.*\QList\E.*$'].
+12-28 07:09:19.623  5519  5539 D UiDevice: Dumping window hierarchy to /sdcard/Download/devicelog-ci/03-tab-list.xml.
+12-28 07:09:19.629  5519  5539 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@c6de; boundsInParent: Rect(0, 0 - 208, 48); boundsInScreen: Rect(56, 670 - 264, 640); packageName: com.matbo.imeilog.debug; className: android.widget.Button; text: تشخيص التطبيق; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: true; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_CLICK - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null]
+12-28 07:09:19.629  5519  5539 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@ca9f; boundsInParent: Rect(0, 0 - 320, 24); boundsInScreen: Rect(0, 0 - 320, 24); packageName: com.matbo.imeilog.debug; className: android.view.View; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: android:id/statusBarBackground; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+12-28 07:09:19.630  5519  5539 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@71508; boundsInParent: Rect(0, 0 - 0, 24); boundsInScreen: Rect(160, 0 - 160, 24); packageName: com.android.systemui; className: android.widget.FrameLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: com.android.systemui:id/centered_icon_area; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+12-28 07:09:19.631  5519  5539 D UiDevice: Retrieving node with selector: BySelector [TEXT='^.*\Qالفريق\E.*$'].
+12-28 07:09:19.635  5519  5539 D UiDevice: Node not found with selector: BySelector [TEXT='^.*\Qالفريق\E.*$'].
+12-28 07:09:19.635  5519  5539 D UiDevice: Retrieving node with selector: BySelector [TEXT='^.*\QTeam\E.*$'].
+12-28 07:09:19.638  5519  5539 D UiDevice: Node not found with selector: BySelector [TEXT='^.*\QTeam\E.*$'].
+12-28 07:09:19.655  5519  5539 D UiDevice: Dumping window hierarchy to /sdcard/Download/devicelog-ci/04-tab-team.xml.
+12-28 07:09:19.663  5519  5539 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@c6de; boundsInParent: Rect(0, 0 - 208, 48); boundsInScreen: Rect(56, 670 - 264, 640); packageName: com.matbo.imeilog.debug; className: android.widget.Button; text: تشخيص التطبيق; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: true; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_CLICK - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null]
+12-28 07:09:19.663  5519  5539 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@ca9f; boundsInParent: Rect(0, 0 - 320, 24); boundsInScreen: Rect(0, 0 - 320, 24); packageName: com.matbo.imeilog.debug; className: android.view.View; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: android:id/statusBarBackground; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+12-28 07:09:19.664  1365  1775 I GCM-GMS : Registering GMS for direct boot.
+12-28 07:09:19.664  5519  5539 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@71508; boundsInParent: Rect(0, 0 - 0, 24); boundsInScreen: Rect(160, 0 - 160, 24); packageName: com.android.systemui; className: android.widget.FrameLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: com.android.systemui:id/centered_icon_area; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+12-28 07:09:19.665  5519  5539 D UiDevice: Retrieving node with selector: BySelector [TEXT='^.*\Qسكان\E.*$'].
+12-28 07:09:19.670  5519  5539 D UiDevice: Node not found with selector: BySelector [TEXT='^.*\Qسكان\E.*$'].
+12-28 07:09:19.670  5519  5539 D UiDevice: Retrieving node with selector: BySelector [TEXT='^.*\QScan\E.*$'].
+12-28 07:09:19.674  5519  5539 D UiDevice: Node not found with selector: BySelector [TEXT='^.*\QScan\E.*$'].
+12-28 07:09:19.694  5519  5539 D UiDevice: Dumping window hierarchy to /sdcard/Download/devicelog-ci/05-tab-scan.xml.
+12-28 07:09:19.702  5519  5539 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@c6de; boundsInParent: Rect(0, 0 - 208, 48); boundsInScreen: Rect(56, 670 - 264, 640); packageName: com.matbo.imeilog.debug; className: android.widget.Button; text: تشخيص التطبيق; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: true; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_CLICK - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null]
+12-28 07:09:19.702  5519  5539 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@ca9f; boundsInParent: Rect(0, 0 - 320, 24); boundsInScreen: Rect(0, 0 - 320, 24); packageName: com.matbo.imeilog.debug; className: android.view.View; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: android:id/statusBarBackground; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+12-28 07:09:19.703  5519  5539 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@71508; boundsInParent: Rect(0, 0 - 0, 24); boundsInScreen: Rect(160, 0 - 160, 24); packageName: com.android.systemui; className: android.widget.FrameLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: com.android.systemui:id/centered_icon_area; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+12-28 07:09:19.703  5519  5539 D UiDevice: Retrieving node with selector: BySelector [TEXT='^.*\Qإرسال\E.*$'].
+12-28 07:09:19.707  5519  5539 D UiDevice: Node not found with selector: BySelector [TEXT='^.*\Qإرسال\E.*$'].
+12-28 07:09:19.707  5519  5539 D UiDevice: Retrieving node with selector: BySelector [TEXT='^.*\QSend\E.*$'].
+12-28 07:09:19.712  5519  5539 D UiDevice: Node not found with selector: BySelector [TEXT='^.*\QSend\E.*$'].
+12-28 07:09:19.734  5519  5539 D UiDevice: Dumping window hierarchy to /sdcard/Download/devicelog-ci/06-tab-send.xml.
+12-28 07:09:19.740  5519  5539 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@c6de; boundsInParent: Rect(0, 0 - 208, 48); boundsInScreen: Rect(56, 670 - 264, 640); packageName: com.matbo.imeilog.debug; className: android.widget.Button; text: تشخيص التطبيق; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: true; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_CLICK - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null]
+12-28 07:09:19.740  5519  5539 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@ca9f; boundsInParent: Rect(0, 0 - 320, 24); boundsInScreen: Rect(0, 0 - 320, 24); packageName: com.matbo.imeilog.debug; className: android.view.View; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: android:id/statusBarBackground; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+12-28 07:09:19.741  5519  5539 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@71508; boundsInParent: Rect(0, 0 - 0, 24); boundsInScreen: Rect(160, 0 - 160, 24); packageName: com.android.systemui; className: android.widget.FrameLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: com.android.systemui:id/centered_icon_area; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+12-28 07:09:19.742  5519  5539 D UiDevice: Retrieving node with selector: BySelector [TEXT='^.*\Qتصدير وإرسال\E.*$'].
+12-28 07:09:19.747  5519  5539 D UiDevice: Node not found with selector: BySelector [TEXT='^.*\Qتصدير وإرسال\E.*$'].
+12-28 07:09:19.747  5519  5539 D UiDevice: Retrieving node with selector: BySelector [TEXT='^.*\QExport and send\E.*$'].
+12-28 07:09:19.752  5519  5539 D UiDevice: Node not found with selector: BySelector [TEXT='^.*\QExport and send\E.*$'].
+12-28 07:09:19.767  5519  5539 D UiDevice: Dumping window hierarchy to /sdcard/Download/devicelog-ci/07-export.xml.
+12-28 07:09:19.772  5519  5539 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@c6de; boundsInParent: Rect(0, 0 - 208, 48); boundsInScreen: Rect(56, 670 - 264, 640); packageName: com.matbo.imeilog.debug; className: android.widget.Button; text: تشخيص التطبيق; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: true; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_CLICK - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null]
+12-28 07:09:19.772  5519  5539 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@ca9f; boundsInParent: Rect(0, 0 - 320, 24); boundsInScreen: Rect(0, 0 - 320, 24); packageName: com.matbo.imeilog.debug; className: android.view.View; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: android:id/statusBarBackground; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+12-28 07:09:19.773  5519  5539 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@71508; boundsInParent: Rect(0, 0 - 0, 24); boundsInScreen: Rect(160, 0 - 160, 24); packageName: com.android.systemui; className: android.widget.FrameLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: com.android.systemui:id/centered_icon_area; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+12-28 07:09:19.774  5519  5539 D UiDevice: Pressing back button.
+12-28 07:09:19.789   351   371 D PermissionCache: checking android.permission.READ_FRAME_BUFFER for uid=1000 => granted (37 us)
+12-28 07:09:19.851  5519  5519 D LifecycleMonitor: Lifecycle status change: com.matbo.imeilog.web.SetupActivity@44b6789 in: PAUSED
+12-28 07:09:19.855   496  5687 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+12-28 07:09:19.856   496  5687 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-28 07:09:19.857   496  5687 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-28 07:09:19.864  5519  5519 D LifecycleMonitor: Lifecycle status change: com.matbo.imeilog.web.WebShellActivity@9e9fea7 in: RESTARTED
+12-28 07:09:19.865  5519  5519 D LifecycleMonitor: Lifecycle status change: com.matbo.imeilog.web.WebShellActivity@9e9fea7 in: STARTED
+12-28 07:09:19.866  5519  5519 D LifecycleMonitor: Lifecycle status change: com.matbo.imeilog.web.WebShellActivity@9e9fea7 in: RESUMED
+12-28 07:09:19.871   496  5687 D HostConnection: HostConnection::get() New Host Connection established 0x72ce4966ddd0, tid 5687
+12-28 07:09:19.876   496  5687 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0
+12-28 07:09:19.879   166   166 I hwservicemanager: getTransport: Cannot find entry android.hardware.configstore@1.0::ISurfaceFlingerConfigs/default in either framework or device manifest.
+12-28 07:09:19.881   496  5687 D EGL_emulation: eglCreateContext: 0x72ce3972cfe0: maj 3 min 0 rcv 3
+12-28 07:09:19.882   496  5687 D EGL_emulation: eglMakeCurrent: 0x72ce3972cfe0: ver 3 0 (tinfo 0x72cdd97d16e0) (first time)
+12-28 07:09:19.992  1365  1775 I GCM-GMS : Got GMS direct boot token.
+12-28 07:09:20.052  5519  5519 D LifecycleMonitor: Lifecycle status change: com.matbo.imeilog.web.SetupActivity@44b6789 in: STOPPED
+12-28 07:09:20.056  5519  5519 D LifecycleMonitor: Lifecycle status change: com.matbo.imeilog.web.SetupActivity@44b6789 in: DESTROYED
+12-28 07:09:20.107  4718  5173 W YouTube : Could not register for notifications with InnerTube:
+12-28 07:09:20.107  4718  5173 W YouTube : abwi: java.util.concurrent.ExecutionException: aacl: Precondition check failed.
+12-28 07:09:20.107  4718  5173 W YouTube : 	at abwa.b(PG:18)
+12-28 07:09:20.107  4718  5173 W YouTube : 	at aicr.f(PG:65)
+12-28 07:09:20.107  4718  5173 W YouTube : 	at aicr.g(PG:133)
+12-28 07:09:20.107  4718  5173 W YouTube : 	at aicr.b(PG:99)
+12-28 07:09:20.107  4718  5173 W YouTube : 	at ahyh.run(Unknown Source:1)
+12-28 07:09:20.107  4718  5173 W YouTube : 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:462)
+12-28 07:09:20.107  4718  5173 W YouTube : 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+12-28 07:09:20.107  4718  5173 W YouTube : 	at aosv.run(Unknown Source:1)
+12-28 07:09:20.107  4718  5173 W YouTube : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-28 07:09:20.107  4718  5173 W YouTube : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-28 07:09:20.107  4718  5173 W YouTube : 	at zdm.run(PG:13)
+12-28 07:09:20.107  4718  5173 W YouTube : 	at java.lang.Thread.run(Thread.java:923)
+12-28 07:09:20.107  4718  5173 W YouTube : Caused by: java.util.concurrent.ExecutionException: aacl: Precondition check failed.
+12-28 07:09:20.107  4718  5173 W YouTube : 	at apmr.a(PG:135)
+12-28 07:09:20.107  4718  5173 W YouTube : 	at apmr.get(PG:89)
+12-28 07:09:20.107  4718  5173 W YouTube : 	at abwa.b(PG:17)
+12-28 07:09:20.107  4718  5173 W YouTube : 	... 11 more
+12-28 07:09:20.107  4718  5173 W YouTube : Caused by: aacl: Precondition check failed.
+12-28 07:09:20.107  4718  5173 W YouTube : 	at abuo.c(PG:106)
+12-28 07:09:20.107  4718  5173 W YouTube : 	at znq.a(PG:62)
+12-28 07:09:20.107  4718  5173 W YouTube : 	at zmp.run(Unknown Source:18)
+12-28 07:09:20.107  4718  5173 W YouTube : 	... 4 more
+12-28 07:09:20.107  4718  5173 W YouTube : Caused by: btc
+12-28 07:09:20.107  4718  5173 W YouTube : 	at zmp.run(Unknown Source:6)
+12-28 07:09:20.107  4718  5173 W YouTube : 	... 4 more
+12-28 07:09:20.262  5519  5582 I chromium: [INFO:CONSOLE(0)] "An unknown error occurred when fetching the script.", source:  (0)
+12-28 07:09:20.944  5519  5539 D UiDevice: Dumping window hierarchy to /sdcard/Download/devicelog-ci/08-back.xml.
+12-28 07:09:21.071  5188  5487 W YouTubeMusic: Could not register for notifications with InnerTube:
+12-28 07:09:21.071  5188  5487 W YouTubeMusic: rff: java.util.concurrent.ExecutionException: qjl: Precondition check failed.
+12-28 07:09:21.071  5188  5487 W YouTubeMusic: 	at rex.b(PG:18)
+12-28 07:09:21.071  5188  5487 W YouTubeMusic: 	at uqp.f(PG:65)
+12-28 07:09:21.071  5188  5487 W YouTubeMusic: 	at uqp.g(PG:134)
+12-28 07:09:21.071  5188  5487 W YouTubeMusic: 	at uqp.b(PG:99)
+12-28 07:09:21.071  5188  5487 W YouTubeMusic: 	at uqn.run(Unknown Source:1)
+12-28 07:09:21.071  5188  5487 W YouTubeMusic: 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:462)
+12-28 07:09:21.071  5188  5487 W YouTubeMusic: 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+12-28 07:09:21.071  5188  5487 W YouTubeMusic: 	at ywx.run(Unknown Source:1)
+12-28 07:09:21.071  5188  5487 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-28 07:09:21.071  5188  5487 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-28 07:09:21.071  5188  5487 W YouTubeMusic: 	at pqt.run(PG:13)
+12-28 07:09:21.071  5188  5487 W YouTubeMusic: 	at java.lang.Thread.run(Thread.java:923)
+12-28 07:09:21.071  5188  5487 W YouTubeMusic: Caused by: java.util.concurrent.ExecutionException: qjl: Precondition check failed.
+12-28 07:09:21.071  5188  5487 W YouTubeMusic: 	at zsp.a(PG:135)
+12-28 07:09:21.071  5188  5487 W YouTubeMusic: 	at zsp.get(PG:91)
+12-28 07:09:21.071  5188  5487 W YouTubeMusic: 	at rex.b(PG:17)
+12-28 07:09:21.071  5188  5487 W YouTubeMusic: 	... 11 more
+12-28 07:09:21.071  5188  5487 W YouTubeMusic: Caused by: qjl: Precondition check failed.
+12-28 07:09:21.071  5188  5487 W YouTubeMusic: 	at rdu.b(PG:106)
+12-28 07:09:21.071  5188  5487 W YouTubeMusic: 	at pyo.a(PG:61)
+12-28 07:09:21.071  5188  5487 W YouTubeMusic: 	at pxo.run(Unknown Source:17)
+12-28 07:09:21.071  5188  5487 W YouTubeMusic: 	... 4 more
+12-28 07:09:21.071  5188  5487 W YouTubeMusic: Caused by: bjj
+12-28 07:09:21.071  5188  5487 W YouTubeMusic: 	at pxo.run(Unknown Source:13)
+12-28 07:09:21.071  5188  5487 W YouTubeMusic: 	... 4 more
+12-28 07:09:23.672  5519  5547 I OpenGLRenderer: Davey! duration=3445ms; Flags=0, IntendedVsync=72686770181, Vsync=72686770181, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=72686975934, AnimationStart=72686977887, PerformTraversalsStart=72688999523, DrawStart=72689192752, SyncQueued=72692702338, SyncStart=72692847964, IssueDrawCommandsStart=72692882616, SwapBuffers=76130411284, FrameCompleted=76131945027, DequeueBufferDuration=82322, QueueBufferDuration=783405, GpuCompleted=0,
+12-28 07:09:23.676  5519  5519 I Choreographer: Skipped 202 frames!  The application may be doing too much work on its main thread.
+12-28 07:09:23.702  5519  5539 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@d5e1; boundsInParent: Rect(0, 0 - 320, 0); boundsInScreen: Rect(0, 640 - 320, 640); packageName: com.matbo.imeilog.debug; className: android.widget.LinearLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+12-28 07:09:23.702  5519  5539 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@870c; boundsInParent: Rect(0, 0 - 320, 24); boundsInScreen: Rect(0, 0 - 320, 24); packageName: com.matbo.imeilog.debug; className: android.view.View; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: android:id/statusBarBackground; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+12-28 07:09:23.705  5519  5539 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@71508; boundsInParent: Rect(0, 0 - 0, 24); boundsInScreen: Rect(160, 0 - 160, 24); packageName: com.android.systemui; className: android.widget.FrameLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: com.android.systemui:id/centered_icon_area; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+12-28 07:09:23.706  5519  5539 D UiDevice: Retrieving node with selector: BySelector [TEXT='^.*\Qالإشعارات\E.*$'].
+12-28 07:09:24.481  5519  5539 D UiDevice: Node not found with selector: BySelector [TEXT='^.*\Qالإشعارات\E.*$'].
+12-28 07:09:24.482  5519  5539 D UiDevice: Retrieving node with selector: BySelector [TEXT='^.*\QNotifications\E.*$'].
+12-28 07:09:24.490  5519  5539 W o.imeilog.debu: Accessing hidden method Landroid/view/MotionEvent;->setDisplayId(I)V (blacklist,test-api, reflection, allowed)
+12-28 07:09:24.492  5519  5539 D UiObject2: Clicking on (82, 56).
+12-28 07:09:25.072  1456  1513 I PeriodicStatsRunner: PeriodicStatsRunner.call():180 call()
+12-28 07:09:25.072  1456  1513 I PeriodicStatsRunner: PeriodicStatsRunner.call():184 No submit PeriodicStats since input started.
+12-28 07:09:25.537  5519  5539 D UiDevice: Pressing back button.
+12-28 07:09:25.556  5519  5519 D LifecycleMonitor: Lifecycle status change: com.matbo.imeilog.web.WebShellActivity@9e9fea7 in: PAUSED
+12-28 07:09:25.642  5519  5539 D UiDevice: Dumping window hierarchy to /sdcard/Download/devicelog-ci/09-bell.xml.
+12-28 07:09:25.669  1824  2186 W ThreadPoolDumper: Queue length for executor EventBus is now 11. Perhaps some tasks are too long, or the pool is too small.
+12-28 07:09:25.675  5519  5519 D LifecycleMonitor: Lifecycle status change: com.matbo.imeilog.web.WebShellActivity@9e9fea7 in: STOPPED
+12-28 07:09:25.676  5519  5519 W cr_AwContents: WebView.destroy() called while WebView is still attached to window.
+12-28 07:09:25.677   351   351 E Layer   : [Surface(name=Task=1)/@0xa006424 - animation-leash#0] No local sync point found
+12-28 07:09:25.677   351   351 E Layer   : [Surface(name=Task=1)/@0xa006424 - animation-leash#0] No local sync point found
+12-28 07:09:25.677   351   351 E Layer   : [Surface(name=Task=9)/@0x650cb51 - animation-leash#0] No local sync point found
+12-28 07:09:25.677   351   351 E Layer   : [Surface(name=Task=9)/@0x650cb51 - animation-leash#0] No local sync point found
+12-28 07:09:25.723  1824  2194 W LocationOracle: No location history returned by ContextManager
+12-28 07:09:25.736  5519  5519 D LifecycleMonitor: Lifecycle status change: com.matbo.imeilog.web.WebShellActivity@9e9fea7 in: DESTROYED
+12-28 07:09:25.750  5519  5519 E chromium: [ERROR:aw_browser_terminator.cc(125)] Renderer process (5584) crash detected (code -1).
+12-28 07:09:25.758   285   285 I Zygote  : Process 4849 exited due to signal 9 (Killed)
+12-28 07:09:25.778   916   916 I Zygote  : Process 5584 exited cleanly (0)
+12-28 07:09:25.793  1824  1824 I BgTaskExecutorImpl: Starting EXCLUSIVE background task TNG_MINUS_ONE_SYNC.
+12-28 07:09:25.800   496   540 I libprocessgroup: Successfully killed process cgroup uid 10145 pid 4849 in 43ms
+12-28 07:09:25.800   496   540 I libprocessgroup: Successfully killed process cgroup uid 99000 pid 5584 in 0ms
+12-28 07:09:25.801  1824  2212 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.googlequicksearchbox/files/sharedminusonemodule/shared/SharedMinusOneData.pb.tmp
+12-28 07:09:25.826  1824  2186 I TngMinusOneSync: Syncing TNG:-1
+12-28 07:09:26.197  5519  5539 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@fb66; boundsInParent: Rect(0, 0 - 0, 15); boundsInScreen: Rect(160, 594 - 160, 609); packageName: com.google.android.apps.nexuslauncher; className: android.widget.TextView; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: ; tooltipText: null; viewIdResName: com.google.android.apps.nexuslauncher:id/qsb_hint; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+12-28 07:09:26.197  5519  5539 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@ff27; boundsInParent: Rect(0, 0 - 75, 62); boundsInScreen: Rect(226, 600 - 301, 640); packageName: com.google.android.apps.nexuslauncher; className: android.widget.TextView; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: com.google.android.apps.nexuslauncher:id/fast_scroller_popup; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+12-28 07:09:26.199  5519  5539 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@71508; boundsInParent: Rect(0, 0 - 0, 24); boundsInScreen: Rect(160, 0 - 160, 24); packageName: com.android.systemui; className: android.widget.FrameLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: com.android.systemui:id/centered_icon_area; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+12-28 07:09:26.199  5519  5539 D UiDevice: Retrieving node with selector: BySelector [TEXT='^.*\Qالإعدادات\E.*$'].
+12-28 07:09:26.203  5519  5539 D UiDevice: Node not found with selector: BySelector [TEXT='^.*\Qالإعدادات\E.*$'].
+12-28 07:09:26.203  5519  5539 D UiDevice: Retrieving node with selector: BySelector [TEXT='^.*\QSettings\E.*$'].
+12-28 07:09:26.206  5519  5539 D UiDevice: Node not found with selector: BySelector [TEXT='^.*\QSettings\E.*$'].
+12-28 07:09:26.288  5519  5539 D UiDevice: Dumping window hierarchy to /sdcard/Download/devicelog-ci/10-settings.xml.
+12-28 07:09:26.297  5519  5539 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@fb66; boundsInParent: Rect(0, 0 - 0, 15); boundsInScreen: Rect(160, 594 - 160, 609); packageName: com.google.android.apps.nexuslauncher; className: android.widget.TextView; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: ; tooltipText: null; viewIdResName: com.google.android.apps.nexuslauncher:id/qsb_hint; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+12-28 07:09:26.297  5519  5539 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@ff27; boundsInParent: Rect(0, 0 - 75, 62); boundsInScreen: Rect(226, 600 - 301, 640); packageName: com.google.android.apps.nexuslauncher; className: android.widget.TextView; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: com.google.android.apps.nexuslauncher:id/fast_scroller_popup; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+12-28 07:09:26.298  5519  5539 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@71508; boundsInParent: Rect(0, 0 - 0, 24); boundsInScreen: Rect(160, 0 - 160, 24); packageName: com.android.systemui; className: android.widget.FrameLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: com.android.systemui:id/centered_icon_area; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+12-28 07:09:26.298  5519  5539 D UiDevice: Retrieving node with selector: BySelector [TEXT='^.*\QEN\E.*$'].
+12-28 07:09:26.303  5519  5539 D UiDevice: Node not found with selector: BySelector [TEXT='^.*\QEN\E.*$'].
+12-28 07:09:26.303  5519  5539 D UiDevice: Retrieving node with selector: BySelector [TEXT='^.*\QAR\E.*$'].
+12-28 07:09:26.307  5519  5539 D UiDevice: Node not found with selector: BySelector [TEXT='^.*\QAR\E.*$'].
+12-28 07:09:26.307  5519  5539 D UiDevice: Pressing back button.
+12-28 07:09:26.314   905   905 D TaplEvents: Main / Key event: KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_BACK, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=78767, downTime=78767, deviceId=-1, source=0x101, displayId=-1 }
+12-28 07:09:26.316   905   905 D TaplEvents: Main / Key event: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_BACK, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=78767, downTime=78767, deviceId=-1, source=0x101, displayId=-1 }
+12-28 07:09:27.330  5519  5539 W InteractionController: Timed out waiting 1000ms for command and events.
+12-28 07:09:27.375  5519  5539 D UiDevice: Dumping window hierarchy to /sdcard/Download/devicelog-ci/11-language.xml.
+12-28 07:09:27.384  5519  5539 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@fb66; boundsInParent: Rect(0, 0 - 0, 15); boundsInScreen: Rect(160, 594 - 160, 609); packageName: com.google.android.apps.nexuslauncher; className: android.widget.TextView; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: ; tooltipText: null; viewIdResName: com.google.android.apps.nexuslauncher:id/qsb_hint; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+12-28 07:09:27.384  5519  5539 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@ff27; boundsInParent: Rect(0, 0 - 75, 62); boundsInScreen: Rect(226, 600 - 301, 640); packageName: com.google.android.apps.nexuslauncher; className: android.widget.TextView; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: com.google.android.apps.nexuslauncher:id/fast_scroller_popup; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+12-28 07:09:27.385  5519  5539 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@71508; boundsInParent: Rect(0, 0 - 0, 24); boundsInScreen: Rect(160, 0 - 160, 24); packageName: com.android.systemui; className: android.widget.FrameLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: com.android.systemui:id/centered_icon_area; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+12-28 07:09:27.386  5519  5539 D UiDevice: Retrieving node with selector: BySelector [TEXT='^.*\Qالتقاط بالكاميرا\E.*$'].
+12-28 07:09:27.391  5519  5539 D UiDevice: Node not found with selector: BySelector [TEXT='^.*\Qالتقاط بالكاميرا\E.*$'].
+12-28 07:09:27.392  5519  5539 D UiDevice: Retrieving node with selector: BySelector [TEXT='^.*\QTake a photo\E.*$'].
+12-28 07:09:27.396  5519  5539 D UiDevice: Node not found with selector: BySelector [TEXT='^.*\QTake a photo\E.*$'].
+12-28 07:09:27.432   496   543 E libprocessgroup: AddTidToCgroup failed to write '5703'; fd=67: Invalid argument
+12-28 07:09:27.432   496   543 E libprocessgroup: Failed to add task into cgroup
+12-28 07:09:27.432   496   543 W libprocessgroup: ExecuteForTask failed for aggregate profile: Invalid argument
+12-28 07:09:27.448  5519  5539 D UiDevice: Dumping window hierarchy to /sdcard/Download/devicelog-ci/12-camera-path.xml.
+12-28 07:09:27.460  5519  5539 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@fb66; boundsInParent: Rect(0, 0 - 0, 15); boundsInScreen: Rect(160, 594 - 160, 609); packageName: com.google.android.apps.nexuslauncher; className: android.widget.TextView; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: ; tooltipText: null; viewIdResName: com.google.android.apps.nexuslauncher:id/qsb_hint; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+12-28 07:09:27.460  5519  5539 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@ff27; boundsInParent: Rect(0, 0 - 75, 62); boundsInScreen: Rect(226, 600 - 301, 640); packageName: com.google.android.apps.nexuslauncher; className: android.widget.TextView; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: com.google.android.apps.nexuslauncher:id/fast_scroller_popup; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+12-28 07:09:27.460  5519  5539 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@71508; boundsInParent: Rect(0, 0 - 0, 24); boundsInScreen: Rect(160, 0 - 160, 24); packageName: com.android.systemui; className: android.widget.FrameLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: com.android.systemui:id/centered_icon_area; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+12-28 07:09:27.462  5519  5539 D UiDevice: Pressing back button.
+12-28 07:09:27.481   905   905 D TaplEvents: Main / Key event: KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_BACK, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=79922, downTime=79922, deviceId=-1, source=0x101, displayId=-1 }
+12-28 07:09:27.482   905   905 D TaplEvents: Main / Key event: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_BACK, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=79922, downTime=79922, deviceId=-1, source=0x101, displayId=-1 }
+12-28 07:09:28.498  5519  5539 W InteractionController: Timed out waiting 1000ms for command and events.
+12-28 07:09:28.877  1365  5708 I Vision  : Requesting optional module download of ocr.
+12-28 07:09:28.878  1365  5708 I Vision  : Checking for download completion for 91337 -- ocr
+12-28 07:09:28.882   284   284 I Zygote  : Process 4900 exited due to signal 9 (Killed)
+12-28 07:09:28.886   496  5709 I system_server: The ClassLoaderContext is a special shared library.
+12-28 07:09:28.901   496  5709 I chatty  : uid=1000(system) BackgroundDexOp identical 8 lines
+12-28 07:09:28.901   496  5709 I system_server: The ClassLoaderContext is a special shared library.
+12-28 07:09:28.901   496   540 I libprocessgroup: Successfully killed process cgroup uid 10166 pid 4900 in 24ms
+12-28 07:09:28.902   496  5709 I system_server: The ClassLoaderContext is a special shared library.
+12-28 07:09:28.909   496  5709 I chatty  : uid=1000(system) BackgroundDexOp identical 5 lines
+12-28 07:09:28.910   496  5709 I system_server: The ClassLoaderContext is a special shared library.
+12-28 07:09:28.913   496  5709 I PackageDexOptimizer: Running dexopt (dexoptNeeded=1) on: /data/app/~~7LWGCFQEn_80xrG-N0ehKw==/com.matbo.imeilog.debug-5JMZOSx2E0syN0XCY6ED-w==/base.apk pkg=com.matbo.imeilog.debug isa=x86_64 dexoptFlags=boot_complete,debuggable,public,enable_hidden_api_checks targetFilter=verify oatDir=/data/app/~~7LWGCFQEn_80xrG-N0ehKw==/com.matbo.imeilog.debug-5JMZOSx2E0syN0XCY6ED-w==/oat classLoaderContext=PCL[]{}
+12-28 07:09:28.915   425   569 V installd: DexInv: --- BEGIN '/data/app/~~7LWGCFQEn_80xrG-N0ehKw==/com.matbo.imeilog.debug-5JMZOSx2E0syN0XCY6ED-w==/base.apk' ---
+12-28 07:09:28.951  5710  5710 W dex2oat32: Unexpected CPU variant for X86 using defaults: x86_64
+12-28 07:09:28.951  5710  5710 I dex2oat32: /apex/com.android.art/bin/dex2oat32 --input-vdex-fd=-1 --output-vdex-fd=9 --updatable-bcp-packages-file=/system/etc/updatable-bcp-packages.txt --resolve-startup-const-strings=true --max-image-block-size=524288 --compiler-filter=verify --debuggable --classpath-dir=/data/app/~~7LWGCFQEn_80xrG-N0ehKw==/com.matbo.imeilog.debug-5JMZOSx2E0syN0XCY6ED-w== --class-loader-context=PCL[]{} --generate-mini-debug-info --compact-dex-level=none --compilation-reason=boot
+12-28 07:09:28.955  5710  5710 I dex2oat32: setting boot class path to /apex/com.android.art/javalib/core-oj.jar:/apex/com.android.art/javalib/core-libart.jar:/apex/com.android.art/javalib/core-icu4j.jar:/apex/com.android.art/javalib/okhttp.jar:/apex/com.android.art/javalib/bouncycastle.jar:/apex/com.android.art/javalib/apache-xml.jar:/system/framework/framework.jar:/system/framework/ext.jar:/system/framework/telephony-common.jar:/system/framework/voip-common.jar:/system/framework/ims-common.jar:/system/framework/framework-atb-backward-compatibility.jar
+12-28 07:09:29.086  5710  5712 W dex2oat32: Accessing hidden method Landroid/graphics/Bitmap;->getHardwareBuffer()Landroid/hardware/HardwareBuffer; (blacklist, linking, denied)
+12-28 07:09:29.176  5710  5710 I dex2oat32: Explicit concurrent copying GC freed 16100(2266KB) AllocSpace objects, 0(0B) LOS objects, 98% free, 16KB/1552KB, paused 18us total 2.660ms
+12-28 07:09:29.178  5710  5710 I dex2oat32: Explicit concurrent copying GC freed 134(31KB) AllocSpace objects, 0(0B) LOS objects, 98% free, 16KB/1552KB, paused 6us total 912us
+12-28 07:09:29.184  5710  5710 I dex2oat32: Explicit concurrent copying GC freed 898(179KB) AllocSpace objects, 0(0B) LOS objects, 98% free, 18KB/1554KB, paused 6us total 1.094ms
+12-28 07:09:29.186  5710  5710 I dex2oat32: Explicit concurrent copying GC freed 14(15KB) AllocSpace objects, 0(0B) LOS objects, 98% free, 18KB/1554KB, paused 6us total 895us
+12-28 07:09:29.190  5710  5710 I dex2oat32: dex2oat took 241.051ms (272.702ms cpu) (threads: 2) arena alloc=0B (0B) java alloc=18KB (19168B) native alloc=2988KB (3060576B) free=1660KB (1700480B)
+12-28 07:09:29.194   425   569 V installd: DexInv: --- END '/data/app/~~7LWGCFQEn_80xrG-N0ehKw==/com.matbo.imeilog.debug-5JMZOSx2E0syN0XCY6ED-w==/base.apk' (success) ---
+12-28 07:09:29.195   496  5709 I system_server: The ClassLoaderContext is a special shared library.
+12-28 07:09:29.202   496  5709 I chatty  : uid=1000(system) BackgroundDexOp identical 6 lines
+12-28 07:09:29.203   496  5709 I system_server: The ClassLoaderContext is a special shared library.
+12-28 07:09:29.211   425   569 V installd: DexInv: --- BEGIN '/apex/com.android.os.statsd/javalib/service-statsd.jar' ---
+12-28 07:09:29.219  5717  5717 W dex2oat32: Unexpected CPU variant for X86 using defaults: x86_64
+12-28 07:09:29.219  5717  5717 I dex2oat32: /apex/com.android.art/bin/dex2oat32 --input-vdex-fd=-1 --output-vdex-fd=9 --updatable-bcp-packages-file=/system/etc/updatable-bcp-packages.txt --resolve-startup-const-strings=true --max-image-block-size=524288 --compiler-filter=verify --classpath-dir=/apex/com.android.os.statsd/javalib --class-loader-context=PCL[];PCL[/system/framework/com.android.location.provider.jar:/system/framework/services.jar:/system/framework/ethernet-service.jar:/apex/com.android.permission/javalib/service-permission.jar:/apex/com.android.wifi/javalib/service-wifi.jar:/apex/com.android.ipsec/javalib/android.net.ipsec.ike.jar] --generate-mini-debug-info --compact-dex-level=none --compilation-reason=boot
+12-28 07:09:29.220  5717  5717 I dex2oat32: setting boot class path to /apex/com.android.art/javalib/core-oj.jar:/apex/com.android.art/javalib/core-libart.jar:/apex/com.android.art/javalib/core-icu4j.jar:/apex/com.android.art/javalib/okhttp.jar:/apex/com.android.art/javalib/bouncycastle.jar:/apex/com.android.art/javalib/apache-xml.jar:/system/framework/framework.jar:/system/framework/ext.jar:/system/framework/telephony-common.jar:/system/framework/voip-common.jar:/system/framework/ims-common.jar:/system/framework/framework-atb-backward-compatibility.jar
+12-28 07:09:29.245  5717  5717 I dex2oat32: dex2oat took 26.942ms (25.459ms cpu) (threads: 2) arena alloc=0B (0B) java alloc=33KB (34600B) native alloc=1006KB (1030320B) free=1489KB (1525440B)
+12-28 07:09:29.248   425   569 V installd: DexInv: --- END '/apex/com.android.os.statsd/javalib/service-statsd.jar' (success) ---
+12-28 07:09:29.250   496  5709 I system_server: The ClassLoaderContext is a special shared library.
+12-28 07:09:29.282   496  5709 I chatty  : uid=1000(system) BackgroundDexOp identical 30 lines
+12-28 07:09:29.283   496  5709 I system_server: The ClassLoaderContext is a special shared library.
+12-28 07:09:29.283   496  5709 I PackageDexOptimizer: Running dexopt (dexoptNeeded=1) on: /data/app/~~_qzPM0Vi006-vCSD85hyEg==/com.matbo.imeilog.debug.test-SFDcEH5Ge0c3IA49ouwfIA==/base.apk pkg=com.matbo.imeilog.debug.test isa=x86_64 dexoptFlags=boot_complete,debuggable,public,enable_hidden_api_checks targetFilter=verify oatDir=/data/app/~~_qzPM0Vi006-vCSD85hyEg==/com.matbo.imeilog.debug.test-SFDcEH5Ge0c3IA49ouwfIA==/oat classLoaderContext=PCL[]{PCL[/system/framework/android.test.base.jar]#PCL[/system/framework/android.test.mock.jar]{PCL[/system/framework/android.test.base.jar]}#PCL[/system/framework/android.test.runner.jar]{PCL[/system/framework/android.test.base.jar]#PCL[/system/framework/android.test.mock.jar]{PCL[/system/framework/android.test.base.jar]}}}
+12-28 07:09:29.284   425   569 V installd: DexInv: --- BEGIN '/data/app/~~_qzPM0Vi006-vCSD85hyEg==/com.matbo.imeilog.debug.test-SFDcEH5Ge0c3IA49ouwfIA==/base.apk' ---
+12-28 07:09:29.292  5721  5721 W dex2oat32: Unexpected CPU variant for X86 using defaults: x86_64
+12-28 07:09:29.292  5721  5721 I dex2oat32: /apex/com.android.art/bin/dex2oat32 --input-vdex-fd=-1 --output-vdex-fd=9 --updatable-bcp-packages-file=/system/etc/updatable-bcp-packages.txt --resolve-startup-const-strings=true --max-image-block-size=524288 --compiler-filter=verify --debuggable --classpath-dir=/data/app/~~_qzPM0Vi006-vCSD85hyEg==/com.matbo.imeilog.debug.test-SFDcEH5Ge0c3IA49ouwfIA== --class-loader-context=PCL[]{PCL[/system/framework/android.test.base.jar]#PCL[/system/framework/android.test.mock.jar]{PCL[/system/framework/android.test.base.jar]}#PCL[/system/framework/android.test.runner.jar]{PCL[/system/framework/android.test.base.jar]#PCL[/system/framework/android.test.mock.jar]{PCL[/system/framework/android.test.base.jar]}}} --generate-mini-debug-info --compact-dex-level=none --compilation-reason=boot
+12-28 07:09:29.293  5721  5721 I dex2oat32: setting boot class path to /apex/com.android.art/javalib/core-oj.jar:/apex/com.android.art/javalib/core-libart.jar:/apex/com.android.art/javalib/core-icu4j.jar:/apex/com.android.art/javalib/okhttp.jar:/apex/com.android.art/javalib/bouncycastle.jar:/apex/com.android.art/javalib/apache-xml.jar:/system/framework/framework.jar:/system/framework/ext.jar:/system/framework/telephony-common.jar:/system/framework/voip-common.jar:/system/framework/ims-common.jar:/system/framework/framework-atb-backward-compatibility.jar
+12-28 07:09:29.319  5721  5721 W dex2oat32: Could not reserve sentinel fault page
+12-28 07:09:29.350  5519  5539 D UiDevice: Dumping window hierarchy to /sdcard/Download/devicelog-ci/13-after-camera.xml.
+12-28 07:09:29.357  5519  5539 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@fb66; boundsInParent: Rect(0, 0 - 0, 15); boundsInScreen: Rect(160, 594 - 160, 609); packageName: com.google.android.apps.nexuslauncher; className: android.widget.TextView; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: ; tooltipText: null; viewIdResName: com.google.android.apps.nexuslauncher:id/qsb_hint; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+12-28 07:09:29.357  5519  5539 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@ff27; boundsInParent: Rect(0, 0 - 75, 62); boundsInScreen: Rect(226, 600 - 301, 640); packageName: com.google.android.apps.nexuslauncher; className: android.widget.TextView; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: com.google.android.apps.nexuslauncher:id/fast_scroller_popup; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+12-28 07:09:29.358  5519  5539 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@71508; boundsInParent: Rect(0, 0 - 0, 24); boundsInScreen: Rect(160, 0 - 160, 24); packageName: com.android.systemui; className: android.widget.FrameLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: com.android.systemui:id/centered_icon_area; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+12-28 07:09:29.359  5519  5539 D UiDevice: Retrieving node with selector: BySelector [TEXT='^.*\Qمن الصور\E.*$'].
+12-28 07:09:29.363  5519  5539 D UiDevice: Node not found with selector: BySelector [TEXT='^.*\Qمن الصور\E.*$'].
+12-28 07:09:29.363  5519  5539 D UiDevice: Retrieving node with selector: BySelector [TEXT='^.*\QFrom photos\E.*$'].
+12-28 07:09:29.371  5519  5539 D UiDevice: Node not found with selector: BySelector [TEXT='^.*\QFrom photos\E.*$'].
+12-28 07:09:29.418  5721  5721 I dex2oat32: Explicit concurrent copying GC freed 4157(644KB) AllocSpace objects, 0(0B) LOS objects, 99% free, 15KB/1551KB, paused 14us total 1.376ms
+12-28 07:09:29.419  5721  5721 I dex2oat32: Explicit concurrent copying GC freed 65(15KB) AllocSpace objects, 0(0B) LOS objects, 98% free, 15KB/1551KB, paused 5us total 888us
+12-28 07:09:29.421  5519  5539 D UiDevice: Dumping window hierarchy to /sdcard/Download/devicelog-ci/14-photos-path.xml.
+12-28 07:09:29.421  5721  5721 I dex2oat32: Explicit concurrent copying GC freed 35(15KB) AllocSpace objects, 0(0B) LOS objects, 98% free, 16KB/1552KB, paused 5us total 1.398ms
+12-28 07:09:29.424  5721  5721 I dex2oat32: Explicit concurrent copying GC freed 98(15KB) AllocSpace objects, 0(0B) LOS objects, 98% free, 17KB/1553KB, paused 6us total 1.126ms
+12-28 07:09:29.429  5519  5539 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@fb66; boundsInParent: Rect(0, 0 - 0, 15); boundsInScreen: Rect(160, 594 - 160, 609); packageName: com.google.android.apps.nexuslauncher; className: android.widget.TextView; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: ; tooltipText: null; viewIdResName: com.google.android.apps.nexuslauncher:id/qsb_hint; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+12-28 07:09:29.429  5519  5539 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@ff27; boundsInParent: Rect(0, 0 - 75, 62); boundsInScreen: Rect(226, 600 - 301, 640); packageName: com.google.android.apps.nexuslauncher; className: android.widget.TextView; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: com.google.android.apps.nexuslauncher:id/fast_scroller_popup; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+12-28 07:09:29.429  5519  5539 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@71508; boundsInParent: Rect(0, 0 - 0, 24); boundsInScreen: Rect(160, 0 - 160, 24); packageName: com.android.systemui; className: android.widget.FrameLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: com.android.systemui:id/centered_icon_area; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+12-28 07:09:29.430  5519  5539 D UiDevice: Pressing back button.
+12-28 07:09:29.435  5721  5721 I dex2oat32: dex2oat took 143.439ms (78.224ms cpu) (threads: 2) arena alloc=0B (0B) java alloc=17KB (18360B) native alloc=1998KB (2046864B) free=1558KB (1596384B)
+12-28 07:09:29.438   425   569 V installd: DexInv: --- END '/data/app/~~_qzPM0Vi006-vCSD85hyEg==/com.matbo.imeilog.debug.test-SFDcEH5Ge0c3IA49ouwfIA==/base.apk' (success) ---
+12-28 07:09:29.440   496  5709 I system_server: The ClassLoaderContext is a special shared library.
+12-28 07:09:29.444   496  5709 I chatty  : uid=1000(system) BackgroundDexOp identical 1 line
+12-28 07:09:29.446   496  5709 I system_server: The ClassLoaderContext is a special shared library.
+12-28 07:09:29.449   905   905 D TaplEvents: Main / Key event: KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_BACK, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=81890, downTime=81890, deviceId=-1, source=0x101, displayId=-1 }
+12-28 07:09:29.449   496  5709 I system_server: The ClassLoaderContext is a special shared library.
+12-28 07:09:29.449   905   905 D TaplEvents: Main / Key event: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_BACK, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=81890, downTime=81890, deviceId=-1, source=0x101, displayId=-1 }
+12-28 07:09:29.452   496  5709 I system_server: The ClassLoaderContext is a special shared library.
+12-28 07:09:29.521   496  5709 I chatty  : uid=1000(system) BackgroundDexOp identical 49 lines
+12-28 07:09:29.522   496  5709 I system_server: The ClassLoaderContext is a special shared library.
+12-28 07:09:29.523   284   284 I Zygote  : Process 5010 exited due to signal 9 (Killed)
+12-28 07:09:29.524   496  5709 I system_server: The ClassLoaderContext is a special shared library.
+12-28 07:09:29.530   496  5709 I chatty  : uid=1000(system) BackgroundDexOp identical 5 lines
+12-28 07:09:29.531   496  5709 I system_server: The ClassLoaderContext is a special shared library.
+12-28 07:09:29.531   496  5709 I BackgroundDexOptService: Pinning optimized code {com.matbo.imeilog.debug, android, com.matbo.imeilog.debug.test}
+12-28 07:09:29.531   496  5709 D IorapForwardingService: onPackagesUpdated: com.matbo.imeilog.debug
+12-28 07:09:29.533   496  5709 D IorapForwardingService: onPackagesUpdated: android
+12-28 07:09:29.533   496  5709 D IorapForwardingService: onPackagesUpdated: com.matbo.imeilog.debug.test
+12-28 07:09:29.542  1456  1513 I PeriodicStatsRunner: PeriodicStatsRunner.call():180 call()
+12-28 07:09:29.543  1456  1513 I PeriodicStatsRunner: PeriodicStatsRunner.call():184 No submit PeriodicStats since input started.
+12-28 07:09:29.564   496   540 I libprocessgroup: Successfully killed process cgroup uid 10111 pid 5010 in 45ms
+12-28 07:09:29.960   284   284 I Zygote  : Process 5038 exited due to signal 9 (Killed)
+12-28 07:09:29.965   284   284 I Zygote  : Process 5188 exited due to signal 9 (Killed)
+12-28 07:09:29.971   703   703 V KeyguardUpdateMonitor: onSubscriptionInfoChanged()
+12-28 07:09:29.971   703   703 V KeyguardUpdateMonitor: SubInfo:{id=1 iccId=89014103211118510720 simSlotIndex=0 carrierId=1 displayName=T-Mobile carrierName=T-Mobile nameSource=3 iconTint=-16746133 number=+15555215554 dataRoaming=0 iconBitmap=android.graphics.Bitmap@d6f5974 mcc=310 mnc=260 countryIso=us isEmbedded=false nativeAccessRules=null cardString=89014103211118510720 cardId=-1 isOpportunistic=false groupUUID=null isGroupDisabled=false profileClass=-1 ehplmns=null hplmns=null subscriptionType=0 groupOwner=null carrierConfigAccessRules=null areUiccApplicationsEnabled=true}
+12-28 07:09:29.973  1040  1040 D Telephony: isEmergencyPreferredAccount: subId=1, activeData=1
+12-28 07:09:29.973  1040  1040 D Telephony: isEmergencyPreferredAccount: Device does not require preference.
+12-28 07:09:30.004   496   540 I libprocessgroup: Successfully killed process cgroup uid 10140 pid 5188 in 44ms
+12-28 07:09:30.004   496   540 I libprocessgroup: Successfully killed process cgroup uid 10122 pid 5038 in 0ms
+12-28 07:09:30.459   284   284 D Zygote  : Forked child process 5729
+12-28 07:09:30.463  5519  5539 W InteractionController: Timed out waiting 1000ms for command and events.
+12-28 07:09:30.466  5729  5729 W oid.setupwizar: Unexpected CPU variant for X86 using defaults: x86_64
+12-28 07:09:30.469   398   409 I adbd    : jdwp connection from 5729
+12-28 07:09:30.562  5729  5729 I oid.setupwizar: The ClassLoaderContext is a special shared library.
+12-28 07:09:30.563  5729  5729 I oid.setupwizar: The ClassLoaderContext is a special shared library.
+12-28 07:09:30.563  5729  5729 D nativeloader: classloader namespace configured for unbundled product apk. library_path=/product/priv-app/SetupWizardPrebuilt/lib/x86_64:/product/priv-app/SetupWizardPrebuilt/SetupWizardPrebuilt.apk!/lib/x86_64:/product/lib64:/system/product/lib64
+12-28 07:09:30.566  5729  5729 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-28 07:09:30.566  5729  5729 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-28 07:09:30.572  5729  5729 I SetupWizard: [bea] Start loading FRP status
+12-28 07:09:30.613  5729  5729 I SetupWizard: [bea] frpStatus=supported=false challengeRequired=false duration=39ms
+12-28 07:09:30.616  5729  5753 I SetupWizard: [ClearcutLogsUploaderService] User did not optin for usage reporting.
+12-28 07:09:30.617  5729  5753 I SetupWizard: [ary] Deleting metrics of sessionType = 0
+12-28 07:09:30.623   284   284 I Zygote  : Process 1569 exited due to signal 9 (Killed)
+12-28 07:09:30.664   496   540 I libprocessgroup: Successfully killed process cgroup uid 10079 pid 1569 in 44ms
+12-28 07:09:30.680  1456  1513 I PeriodicStatsRunner: PeriodicStatsRunner.call():180 call()
+12-28 07:09:30.680  1456  1513 I PeriodicStatsRunner: PeriodicStatsRunner.call():184 No submit PeriodicStats since input started.
+12-28 07:09:31.314  5519  5539 D UiDevice: Dumping window hierarchy to /sdcard/Download/devicelog-ci/15-photos-ui.xml.
+12-28 07:09:31.324  5519  5539 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@fb66; boundsInParent: Rect(0, 0 - 0, 15); boundsInScreen: Rect(160, 594 - 160, 609); packageName: com.google.android.apps.nexuslauncher; className: android.widget.TextView; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: ; tooltipText: null; viewIdResName: com.google.android.apps.nexuslauncher:id/qsb_hint; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+12-28 07:09:31.324  5519  5539 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@ff27; boundsInParent: Rect(0, 0 - 75, 62); boundsInScreen: Rect(226, 600 - 301, 640); packageName: com.google.android.apps.nexuslauncher; className: android.widget.TextView; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: com.google.android.apps.nexuslauncher:id/fast_scroller_popup; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+12-28 07:09:31.326  5519  5539 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@71508; boundsInParent: Rect(0, 0 - 0, 24); boundsInScreen: Rect(160, 0 - 160, 24); packageName: com.android.systemui; className: android.widget.FrameLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: com.android.systemui:id/centered_icon_area; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+12-28 07:09:31.331  5519  5539 I TestRunner: finished: walkthrough(com.matbo.imeilog.EmulatorFlowTest)

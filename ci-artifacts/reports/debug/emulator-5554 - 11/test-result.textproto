@@ -1,0 +1,68 @@
+# 2026-12-28T07:09:32.361120919Z:
+test_suite_meta_data {
+  scheduled_test_case_count: 1
+}
+test_status: PASSED
+test_result {
+  test_case {
+    test_class: "EmulatorFlowTest"
+    test_package: "com.matbo.imeilog"
+    test_method: "walkthrough"
+    start_time {
+      seconds: 1798441751
+      nanos: 989000000
+    }
+    end_time {
+      seconds: 1798441771
+      nanos: 502000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/computer-team-tools-android/computer-team-tools-android/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/logcat-com.matbo.imeilog.EmulatorFlowTest-walkthrough.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/computer-team-tools-android/computer-team-tools-android/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/computer-team-tools-android/computer-team-tools-android/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/computer-team-tools-android/computer-team-tools-android/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/cpuinfo"
+    }
+  }
+}
+output_artifact {
+  label {
+    label: "test-results.log"
+    namespace: "com.google.testing.platform.runtime.android.driver.AndroidInstrumentationDriver"
+  }
+  source_path {
+    path: "/home/runner/work/computer-team-tools-android/computer-team-tools-android/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/testlog/test-results.log"
+  }
+  type: TEST_DATA
+  mime_type: "text/plain"
+}
