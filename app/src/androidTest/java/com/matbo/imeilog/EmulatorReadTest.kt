@@ -5,7 +5,6 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
-import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
 import org.junit.Before
 import org.junit.Test
@@ -14,12 +13,14 @@ import java.io.File
 import java.io.FileOutputStream
 
 /**
- * "من الصور" read test, version 2.
+ * "من الصور" read test, version 3.
  *
- * Run 1 taught us: the system picker opens on Recents as a grid of thumbnails with no text, so
- * tapping by file name never matches and a blind coordinate tap misses the grid. This version
- * searches inside the picker by file name, falls back to the known thumbnail positions, and
- * only counts a pick as done when the app's crop screen is actually on screen.
+ * What the earlier runs taught us, and what this version does about it:
+ *  - the system picker (DocumentsUI on API 30) shows a grid of thumbnails with no file names as
+ *    text, so tapping by name never matches. Each thumbnail does carry the content description
+ *    "Preview the file <name>", so the pick is done on that node's bounds;
+ *  - a pick only counts when the app's crop screen is actually up;
+ *  - the read button's real label is "قراءة الصورة كاملة" (index.html #cropWhole).
  *
  * The workflow pushes every jpg from ci-assets into /sdcard/Pictures before the tests run.
  */
@@ -111,55 +112,67 @@ class EmulatorReadTest {
         sleep(3000)
     }
 
-    /** The crop screen is up when one of its buttons is visible. */
-    private fun onCropScreen(): Boolean {
-        return device.findObject(By.textContains("قراءة")) != null ||
-            device.findObject(By.textContains("تلقائي")) != null ||
-            device.findObject(By.textContains("كاملة")) != null
-    }
+    private fun onCropScreen(): Boolean =
+        device.findObject(By.text("قراءة الصورة كاملة")) != null ||
+            device.findObject(By.textContains("قراءة المنطقة")) != null ||
+            device.findObject(By.textContains("إلغاء")) != null
 
     private fun pickerOpen(): Boolean =
-        device.findObject(By.textContains("RECENT IMAGES")) != null ||
-            device.findObject(By.textContains("Recent")) != null ||
-            device.findObject(By.textContains("Large files")) != null
+        device.findObject(By.res("com.google.android.documentsui:id/dir_list")) != null ||
+            device.findObject(By.textContains("RECENT IMAGES")) != null
 
-    /** Search inside the picker by file name; returns true when the crop screen shows up. */
-    private fun pickByName(fileName: String): Boolean {
-        val stem = fileName.substringBefore('.')
-        val search = device.findObject(By.descContains("Search")) ?: device.findObject(By.desc("Search"))
+    /** Tap the centre of a node's bounds. */
+    private fun tapNode(node: android.graphics.Rect?): Boolean {
+        if (node == null) return false
+        val x = node.centerX(); val y = node.centerY()
+        log.appendLine("tap bounds $x,$y")
+        device.click(x, y)
+        device.waitForIdle()
+        sleep(3000)
+        return true
+    }
+
+    private fun pickFile(fileName: String): Boolean {
+        // 1) the thumbnail for this exact file
+        val preview = device.findObject(By.descContains("Preview the file $fileName"))
+        if (preview != null) {
+            log.appendLine("picker: found thumbnail for $fileName")
+            tapNode(preview.visibleBounds)
+            if (onCropScreen()) return true
+            if (!pickerOpen()) { device.pressBack(); sleep(1500) }
+        } else {
+            log.appendLine("picker: no thumbnail node for $fileName")
+        }
+
+        // 2) search inside the picker by name
+        val search = device.findObject(By.res("com.google.android.documentsui:id/option_menu_search"))
+            ?: device.findObject(By.desc("Search"))
         if (search != null) {
-            log.appendLine("picker: search icon found")
+            log.appendLine("picker: using search")
             search.click(); sleep(1200)
-            val field: UiObject2? = device.findObject(By.clazz("android.widget.EditText"))
+            val field = device.findObject(By.clazz("android.widget.EditText"))
             if (field != null) {
-                field.text = stem
-                sleep(1500)
+                field.setText(fileName.substringBefore('.'))
+                sleep(1200)
                 device.pressEnter(); sleep(2500)
-                log.appendLine("picker: searched '$stem'")
-                val hit = device.findObject(By.textContains(fileName)) ?: device.findObject(By.textContains(stem))
+                val hit = device.findObject(By.descContains("Preview the file $fileName"))
+                    ?: device.findObject(By.textContains(fileName))
                 if (hit != null) {
-                    log.appendLine("picker: tapping result '${hit.text}'")
-                    hit.click(); sleep(3500)
+                    tapNode(hit.visibleBounds)
                     if (onCropScreen()) return true
-                } else {
-                    log.appendLine("picker: no text result for '$stem'")
                 }
-            } else {
-                log.appendLine("picker: no search field")
             }
         } else {
-            log.appendLine("picker: no search icon")
+            log.appendLine("picker: no search entry")
         }
-        // Fallback: the Recents grid thumbnails.
-        val w = device.displayWidth; val h = device.displayHeight
-        for (fx in listOf(0.25f, 0.5f, 0.75f)) {
-            log.appendLine("picker: fallback tap at $fx,0.727")
-            device.click((w * fx).toInt(), (h * 0.727f).toInt())
-            sleep(3500)
+
+        // 3) last resort: the first thumbnail in the grid
+        val thumbs = device.findObjects(By.res("com.google.android.documentsui:id/icon_thumb"))
+        log.appendLine("picker: ${thumbs.size} thumbnails found")
+        for (t in thumbs) {
+            tapNode(t.visibleBounds)
             if (onCropScreen()) return true
-            if (pickerOpen()) continue
-            // left the picker for somewhere unexpected: go back
-            device.pressBack(); sleep(1500)
+            if (!pickerOpen()) { device.pressBack(); sleep(1500) }
         }
         return false
     }
@@ -176,13 +189,13 @@ class EmulatorReadTest {
         step("$tag-02-open-photos") { tapLabel("من الصور"); sleep(3000) }
         step("$tag-03-picker") { log.appendLine("picker open: " + pickerOpen()) }
         step("$tag-04-pick") {
-            val ok = pickByName(fileName)
+            val ok = pickFile(fileName)
             log.appendLine("picked: $ok")
             if (!ok) log.appendLine("PICK FAILED for $fileName")
         }
         step("$tag-05-crop") { log.appendLine("on crop screen: " + onCropScreen()) }
         step("$tag-06-read-whole") {
-            if (!tapLabel("قراءة الصورة كاملة", "الصورة كاملة", "اقرأ الصورة", "Read the whole photo")) {
+            if (!tapLabel("قراءة الصورة كاملة", "Read the whole photo")) {
                 log.appendLine("read-whole button not found")
             }
             sleep(3000)
