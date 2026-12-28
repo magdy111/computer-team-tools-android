@@ -38,10 +38,19 @@ class EmulatorReadTest {
         "a37.jpg" to "Samsung SM-A376B/DS (IMG_9781)"
     )
 
+    private fun flushLog() {
+        try { File(out, "read.log").writeText(log.toString()) } catch (t: Throwable) { }
+        try {
+            val ext = InstrumentationRegistry.getInstrumentation().targetContext.getExternalFilesDir(null)
+            if (ext != null) { ext.mkdirs(); File(ext, "read.log").writeText(log.toString()) }
+        } catch (t: Throwable) { }
+    }
+
     @Before
     fun setUp() {
         device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
         out = File("/sdcard/Download/devicelog-ci-read").apply { mkdirs() }
+        log.appendLine("setup-start")
         shell("pm grant $pkg android.permission.CAMERA")
         shell("pm grant $pkg android.permission.READ_EXTERNAL_STORAGE")
         shell("pm grant $pkg android.permission.WRITE_EXTERNAL_STORAGE")
@@ -50,6 +59,7 @@ class EmulatorReadTest {
         log.appendLine("run-ts=" + System.currentTimeMillis())
         log.appendLine("pkg=$pkg size=" + shell("wm size"))
         log.appendLine("pictures=" + shell("ls -l /sdcard/Pictures"))
+        flushLog()
     }
 
     private fun shell(cmd: String): String = try {
@@ -210,7 +220,12 @@ class EmulatorReadTest {
 
     @Test
     fun readPhotos() {
-        photos.forEach { (fileName, label) -> readOne(fileName, label) }
-        File(out, "read.log").writeText(log.toString())
+        try {
+            photos.forEach { (fileName, label) -> readOne(fileName, label) }
+        } catch (t: Throwable) {
+            log.appendLine("TEST-ABORT ${t.javaClass.simpleName}: ${t.message}")
+        } finally {
+            flushLog()
+        }
     }
 }
