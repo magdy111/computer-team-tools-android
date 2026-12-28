@@ -21,7 +21,7 @@ import java.io.FileOutputStream
  * searches inside the picker by file name, falls back to the known thumbnail positions, and
  * only counts a pick as done when the app's crop screen is actually on screen.
  *
- * The workflow pushes ci-assets/*.jpg into /sdcard/Pictures before the tests run.
+ * The workflow pushes every jpg from ci-assets into /sdcard/Pictures before the tests run.
  */
 @RunWith(AndroidJUnit4::class)
 class EmulatorReadTest {
