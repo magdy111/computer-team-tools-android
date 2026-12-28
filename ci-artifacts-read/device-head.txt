@@ -1,8 +1,8 @@
 setup-start
-run-ts=1798450225498
+run-ts=1798451141988
 pkg=com.matbo.imeilog.debug size=Physical size: 320x640
 Override size: 640x1280
 pictures=total 836
--rw------- 1 u0_a160 u0_a160 641999 2026-12-28 09:25 a37.jpg
--rw------- 1 u0_a160 u0_a160 201111 2026-12-28 09:25 s948.jpg
+-rw------- 1 u0_a161 u0_a161 641999 2026-12-28 09:41 a37.jpg
+-rw------- 1 u0_a161 u0_a161 201111 2026-12-28 09:41 s948.jpg
 === s948-01-launch
