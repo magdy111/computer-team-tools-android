@@ -46,6 +46,7 @@ class EmulatorReadTest {
         shell("pm grant $pkg android.permission.WRITE_EXTERNAL_STORAGE")
         shell("wm size 1080x2340")
         shell("wm density 420")
+        log.appendLine("run-ts=" + System.currentTimeMillis())
         log.appendLine("pkg=$pkg size=" + shell("wm size"))
         log.appendLine("pictures=" + shell("ls -l /sdcard/Pictures"))
     }
