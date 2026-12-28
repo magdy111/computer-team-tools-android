@@ -49,11 +49,14 @@ jobs:
           script: |
             adb install -r -t app/build/outputs/apk/debug/app-debug.apk
             adb shell mkdir -p /sdcard/Download/devicelog-ci /sdcard/Pictures
+            adb shell rm -rf /sdcard/Download/devicelog-ci-read
             adb push ci-assets/. /sdcard/Pictures/ || true
             for f in $(ls ci-assets 2>/dev/null); do adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Pictures/$f || true; done
             gradle :app:connectedDebugAndroidTest --no-daemon || true
             adb pull /sdcard/Download/devicelog-ci ./ci-artifacts || true
             adb pull /sdcard/Download/devicelog-ci-read ./ci-artifacts-read || true
+            adb shell date > ./ci-artifacts-read/stamp.txt || true
+            echo "run ${{ github.run_number }} at $(date -u)" >> ./ci-artifacts-read/stamp.txt
             adb shell dumpsys activity activities > ./ci-artifacts/activity.txt || true
             adb logcat -d -v time > ./ci-artifacts/logcat.txt || true
 
