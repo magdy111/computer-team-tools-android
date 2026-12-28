@@ -1,0 +1,16 @@
+23:54:46.525 | app_open | shell | - | v1.7.37 code=68
+23:54:46.527 | device_build | shell | - | os=android manufacturer=Google brand=google model=sdk_gphone_x86_64 device=generic_x86_64_arm64 sdk=30
+23:54:46.531 | app_resume | shell | - | 
+23:54:46.574 | app_pause | shell | - | 
+23:54:46.807 | gate_check | shell | 278ms | allowed
+23:54:47.892 | web_update_files_failed | shell | - | have=v10.375 site=v10.499
+23:54:48.042 | web_update | shell | 978ms | no-update v10.375 تعذر تنزيل التحديث
+23:54:48.440 | daily_report_sent | log | - | standby
+23:54:59.619 | app_open | shell | - | v1.7.37 code=68
+23:54:59.621 | device_build | shell | - | os=android manufacturer=Google brand=google model=sdk_gphone_x86_64 device=generic_x86_64_arm64 sdk=30
+23:54:59.625 | app_resume | shell | - | 
+23:54:59.628 | gate_check | shell | 5ms | blocked min=70 latest=1.7.38
+23:54:59.630 | self_update | shell | - | have=68 site=69
+23:54:59.631 | self_update_result | shell | - | download-failed
+23:55:00.071 | page_finished | shell | - | about:blank
+23:55:15.100 | self_update | shell | - | have=68 site=69
