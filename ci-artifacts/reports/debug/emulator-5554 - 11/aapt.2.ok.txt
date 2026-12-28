@@ -1,7 +1,7 @@
 EXECUTING: /usr/local/lib/android/sdk/build-tools/35.0.0/aapt dump badging /home/runner/work/computer-team-tools-android/computer-team-tools-android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
 CURRENT_WORKING_DIRECTORY: /home/runner/work/computer-team-tools-android/computer-team-tools-android
-START_TIME: 2026-12-28 07:09:31.919
-START_TIME-NANOS: 2026-12-28 07:09:31.919685573
+START_TIME: 2026-12-28 07:19:58.868
+START_TIME-NANOS: 2026-12-28 07:19:58.868784646
 ENVIRONMENT:
 
 *****************************************
@@ -23,7 +23,7 @@ supports-any-density: 'true'
 locales: '--_--'
 densities: '160'
 ===================
-END_TIME: 2026-12-28 07:09:31.928
-END_TIME-NANOS: 2026-12-28 07:09:31.928740222
-DURATION: 9ms
+END_TIME: 2026-12-28 07:19:58.873
+END_TIME-NANOS: 2026-12-28 07:19:58.873623357
+DURATION: 4ms
 EXIT CODE: 0
