@@ -1,0 +1,69 @@
+pkg=com.matbo.imeilog.debug size=Physical size: 320x640
+Override size: 640x1280
+pictures=total 836
+-rw------- 1 u0_a165 u0_a165 641999 2026-12-28 08:32 a37.jpg
+-rw------- 1 u0_a165 u0_a165 201111 2026-12-28 08:32 s948.jpg
+=== s948-01-launch
+ok
+=== s948-02-open-photos
+tap exact 'من الصور'
+ok
+=== s948-03-picker
+picker open: true
+ok
+=== s948-04-pick
+picker: search icon found
+picker: searched 's948'
+picker: tapping result 's948'
+picker: fallback tap at 0.25,0.727
+picker: fallback tap at 0.5,0.727
+picker: fallback tap at 0.75,0.727
+picked: false
+PICK FAILED for s948.jpg
+ok
+=== s948-05-crop
+on crop screen: false
+ok
+=== s948-06-read-whole
+tap MISSED قراءة الصورة كاملة | الصورة كاملة | اقرأ الصورة | Read the whole photo
+read-whole button not found
+ok
+=== s948-07-reading
+LABEL: Samsung SM-S948B/DS (IMG_9961)
+TEXT: 
+ok
+=== s948-08-result
+TEXT2: 
+ok
+=== a37-01-launch
+ok
+=== a37-02-open-photos
+tap exact 'من الصور'
+ok
+=== a37-03-picker
+picker open: true
+ok
+=== a37-04-pick
+picker: search icon found
+picker: searched 'a37'
+picker: tapping result 'a37'
+picker: fallback tap at 0.25,0.727
+picker: fallback tap at 0.5,0.727
+picker: fallback tap at 0.75,0.727
+picked: false
+PICK FAILED for a37.jpg
+ok
+=== a37-05-crop
+on crop screen: false
+ok
+=== a37-06-read-whole
+tap MISSED قراءة الصورة كاملة | الصورة كاملة | اقرأ الصورة | Read the whole photo
+read-whole button not found
+ok
+=== a37-07-reading
+LABEL: Samsung SM-A376B/DS (IMG_9781)
+TEXT: 
+ok
+=== a37-08-result
+TEXT2: 
+ok
