@@ -30,6 +30,17 @@ jobs:
             https://magdy111.github.io/computer-team-tools/downloads/DeviceLog-1.7.37.apk
           echo "daf9c8271fb6a74e98ccbe82ff965fb536b0506bb31859e0125126b80008ac6b  gate-assets/DeviceLog-1.7.37.apk" | sha256sum -c -
 
+      - name: Check the toolchain
+        run: |
+          adb version || true
+          ls "$ANDROID_SDK_ROOT" || true
+          ls "$ANDROID_SDK_ROOT/system-images" || true
+
+      - name: Mark the run in the artifacts folder
+        run: |
+          mkdir -p ci-gate
+          echo "run ${{ github.run_number }} started $(date -u) on $(uname -a)" > ci-gate/run.log
+
       - name: Capture the gate screen
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -37,78 +48,9 @@ jobs:
           target: google_apis
           arch: x86_64
           disable-animations: true
+          emulator-boot-timeout: 900
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
-          script: |
-            set -x
-            mkdir -p ci-gate
-            PKG=com.matbo.imeilog
-            ACT=$PKG/com.matbo.imeilog.web.WebShellActivity
-
-            tap_text() {
-              adb shell uiautomator dump /sdcard/d.xml >/dev/null 2>&1 || true
-              adb pull /sdcard/d.xml /tmp/d.xml >/dev/null 2>&1 || true
-              awk -v want="$1" '
-                {
-                  while (match($0, /text="[^"]*"[^>]*bounds="\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]"/)) {
-                    seg = substr($0, RSTART, RLENGTH)
-                    $0 = substr($0, RSTART + RLENGTH)
-                    t = seg; sub(/^text="/, "", t); sub(/".*/, "", t)
-                    if (t == want) {
-                      b = seg; sub(/.*bounds="/, "", b); sub(/".*/, "", b)
-                      gsub(/\]\[/, ",", b); gsub(/[\[\]]/, "", b); split(b, n, ",")
-                      print int((n[1] + n[3]) / 2), int((n[2] + n[4]) / 2)
-                      exit
-                    }
-                  }
-                }' /tmp/d.xml
-            }
-
-            adb install -r gate-assets/DeviceLog-1.7.37.apk
-            # the app asks for the install permission once on resume; grant it here so no system
-            # dialog sits on top of the gate screen in the screenshot
-            adb shell appops set $PKG REQUEST_INSTALL_PACKAGES allow || true
-            adb shell am start -n $ACT || true
-            sleep 8
-            adb shell am force-stop $PKG
-
-            adb root || true
-            adb wait-for-device
-            adb push gate-assets/update_gate.xml /data/local/tmp/update_gate.xml
-            adb shell "mkdir -p /data/data/$PKG/shared_prefs"
-            adb shell "cat /data/local/tmp/update_gate.xml > /data/data/$PKG/shared_prefs/update_gate.xml"
-            adb shell "chown \$(stat -c %u:%g /data/data/$PKG) /data/data/$PKG/shared_prefs/update_gate.xml" || true
-            adb shell "chmod 660 /data/data/$PKG/shared_prefs/update_gate.xml" || true
-            adb shell "restorecon -R /data/data/$PKG/shared_prefs" || true
-            adb shell "cat /data/data/$PKG/shared_prefs/update_gate.xml" > ci-gate/prefs-on-device.txt || true
-
-            adb shell 'cmd connectivity airplane-mode enable' || true
-            adb shell 'svc wifi disable' || true
-            adb shell 'svc data disable' || true
-            sleep 3
-
-            adb shell am start -n $ACT || true
-            sleep 12
-            adb exec-out screencap -p > ci-gate/1-gate.png
-            adb shell uiautomator dump /sdcard/g1.xml >/dev/null 2>&1 || true
-            adb pull /sdcard/g1.xml ci-gate/1-gate.xml || true
-
-            set -- $(tap_text 'حدّث دلوقتي')
-            if [ -n "$1" ]; then adb shell input tap $1 $2; fi
-            sleep 15
-            adb exec-out screencap -p > ci-gate/2-update-failed.png
-            adb shell uiautomator dump /sdcard/g2.xml >/dev/null 2>&1 || true
-            adb pull /sdcard/g2.xml ci-gate/2-update-failed.xml || true
-
-            set -- $(tap_text 'جرّب تاني')
-            if [ -n "$1" ]; then adb shell input tap $1 $2; fi
-            sleep 15
-            adb exec-out screencap -p > ci-gate/3-retry.png
-            adb shell uiautomator dump /sdcard/g3.xml >/dev/null 2>&1 || true
-            adb pull /sdcard/g3.xml ci-gate/3-retry.xml || true
-
-            adb shell dumpsys activity activities > ci-gate/activity.txt || true
-            adb logcat -d -v time > ci-gate/logcat.txt || true
-            ls -la ci-gate
+          script: bash gate-run.sh
 
       - name: Upload screenshots
         if: always()

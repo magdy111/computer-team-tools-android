@@ -8,13 +8,19 @@ No app source is touched, so the CI copy of `app/` keeps its instrumentation hoo
 assets stay the web agent's. The only reason the gate shows is a cached manifest, which is exactly
 the offline path the gate is supposed to handle.
 
-## Files (3, one commit on `main`)
+## Files (4, one commit on `main`)
 
 | file | what |
 |---|---|
 | `.github/workflows/gate-shot.yml` | the workflow (manual dispatch only) |
+| `gate-run.sh` | everything the emulator does, run as `bash gate-run.sh` |
 | `gate-assets/update_gate.xml` | the forced cached manifest (minVersion 70, versionCode 69) |
 | `GATE-SHOT-README.md` | this note |
+
+Run 1 of this workflow failed after 100 seconds with "the process /usr/bin/sh failed with exit code 2"
+and produced no files. The step logic now lives in `gate-run.sh` (bash, `set +e`, every command
+logged with its exit code into `ci-gate/run.log`), so a failure shows up in the committed
+`ci-gate/run.log` instead of only in the job log.
 
 Nothing else in the repo changes. Do not touch `assets/web/`.
 
