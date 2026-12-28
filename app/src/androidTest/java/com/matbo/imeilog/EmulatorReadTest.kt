@@ -143,44 +143,62 @@ class EmulatorReadTest {
     }
 
     private fun pickFile(fileName: String): Boolean {
-        // 1) the thumbnail for this exact file
         val preview = device.findObject(By.descContains("Preview the file $fileName"))
         if (preview != null) {
-            log.appendLine("picker: found thumbnail for $fileName")
-            tapNode(preview.visibleBounds)
+            val pb = preview.visibleBounds
+            log.appendLine("picker: thumbnail for $fileName at $pb")
+            val thumbs = device.findObjects(By.res("com.google.android.documentsui:id/icon_thumb"))
+            val thumb = thumbs.firstOrNull { it.visibleBounds.intersect(pb) }
+            val tb = thumb?.visibleBounds ?: pb
+            val x = tb.left + (tb.width() * 0.15f).toInt()
+            val y = tb.centerY()
+            log.appendLine("picker: tap cell at $x,$y")
+            device.click(x, y)
+            device.waitForIdle()
+            sleep(3500)
+            if (onCropScreen()) return true
+            if (!pickerOpen()) {
+                log.appendLine("picker: left the picker, pressing back")
+                device.pressBack(); sleep(2000)
+                if (onCropScreen()) return true
+            }
+            log.appendLine("picker: retry at centre")
+            device.click(tb.centerX(), tb.centerY())
+            device.waitForIdle(); sleep(3000)
             if (onCropScreen()) return true
             if (!pickerOpen()) { device.pressBack(); sleep(1500) }
         } else {
             log.appendLine("picker: no thumbnail node for $fileName")
         }
 
-        // 2) search inside the picker by name
         val search = device.findObject(By.res("com.google.android.documentsui:id/option_menu_search"))
             ?: device.findObject(By.desc("Search"))
-        if (search != null) {
+        if (search != null && pickerOpen()) {
             log.appendLine("picker: using search")
-            search.click(); sleep(1200)
+            search.click(); sleep(1500)
             val field = device.findObject(By.clazz("android.widget.EditText"))
             if (field != null) {
                 field.setText(fileName.substringBefore('.'))
-                sleep(1200)
-                device.pressEnter(); sleep(2500)
+                sleep(1500)
+                device.pressEnter(); sleep(3000)
                 val hit = device.findObject(By.descContains("Preview the file $fileName"))
-                    ?: device.findObject(By.textContains(fileName))
                 if (hit != null) {
-                    tapNode(hit.visibleBounds)
+                    val hb = hit.visibleBounds
+                    device.click(hb.left + (hb.width() * 0.15f).toInt(), hb.centerY())
+                    device.waitForIdle(); sleep(3000)
                     if (onCropScreen()) return true
+                } else {
+                    log.appendLine("picker: search found nothing")
                 }
             }
-        } else {
-            log.appendLine("picker: no search entry")
         }
 
-        // 3) last resort: the first thumbnail in the grid
         val thumbs = device.findObjects(By.res("com.google.android.documentsui:id/icon_thumb"))
-        log.appendLine("picker: ${thumbs.size} thumbnails found")
+        log.appendLine("picker: ${thumbs.size} thumbnails for fallback")
         for (t in thumbs) {
-            tapNode(t.visibleBounds)
+            val b = t.visibleBounds
+            device.click(b.left + (b.width() * 0.15f).toInt(), b.centerY())
+            device.waitForIdle(); sleep(3000)
             if (onCropScreen()) return true
             if (!pickerOpen()) { device.pressBack(); sleep(1500) }
         }
