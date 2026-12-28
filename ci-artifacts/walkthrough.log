@@ -1,0 +1,61 @@
+pkg=com.matbo.imeilog.debug
+wm=Physical size: 320x640
+Override size: 640x1280 / Physical density: 160
+Override density: 420
+=== 01-launch
+ok
+=== 02-setup
+setup nodes: 2
+tap 'تمام، ابدأ' -> 'تمام، ابدأ'
+ok
+=== 03-home
+ok
+=== 04-tab-list
+tap 'القائمة' -> 'اختر من القائمة'
+ok
+=== 05-tab-team
+tap 'الفريق' -> 'الفريق'
+ok
+=== 06-tab-send
+tap 'إرسال' -> 'إرسال'
+ok
+=== 07-tab-scan
+tap 'سكان' -> 'سكان'
+ok
+=== 08-export
+tap MISSED تصدير وإرسال | Export
+tapFrac 0.5,0.34 -> 320,435
+ok
+=== 09-back-from-export
+relaunch (was com.google.android.documentsui)
+ok
+=== 10-bell
+relaunch (was com.google.android.apps.nexuslauncher)
+tap 'Notifications' -> 'Notifications'
+ok
+=== 11-close-bell
+ok
+=== 12-settings
+relaunch (was com.google.android.apps.nexuslauncher)
+tap 'Settings' -> 'Settings'
+ok
+=== 13-language
+tap MISSED EN | AR
+ok
+=== 14-close-settings
+ok
+=== 15-camera-button
+tap MISSED التقاط بالكاميرا | Take a photo | Camera
+ok
+=== 16-after-camera
+ok
+=== 17-photos-button
+relaunch (was com.google.android.apps.nexuslauncher)
+tap 'من الصور' -> 'من الصور'
+ok
+=== 18-photos-picker
+relaunch (was com.google.android.documentsui)
+ok
+=== 19-final-home
+relaunch (was com.google.android.apps.nexuslauncher)
+ok

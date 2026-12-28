@@ -1,24 +1,32 @@
+setup-start
+run-ts=1798450225498
 pkg=com.matbo.imeilog.debug size=Physical size: 320x640
 Override size: 640x1280
 pictures=total 836
--rw------- 1 u0_a162 u0_a162 641999 2026-12-28 08:04 a37.jpg
--rw------- 1 u0_a162 u0_a162 201111 2026-12-28 08:04 s948.jpg
+-rw------- 1 u0_a160 u0_a160 641999 2026-12-28 09:25 a37.jpg
+-rw------- 1 u0_a160 u0_a160 201111 2026-12-28 09:25 s948.jpg
 === s948-01-launch
 ok
-=== s948-02-setup
-tap MISSED تمام، ابدأ
-ok
-=== s948-03-open-photos
+=== s948-02-open-photos
 tap exact 'من الصور'
 ok
+=== s948-03-picker
+picker open: true
+ok
 === s948-04-pick
-tap MISSED s948.jpg | s948
-fallback tap on first grid cell
+picker: thumbnail for s948.jpg at Rect(94, 1015 - 220, 1141)
+picker: tap cell at 87,1093
+picker: left the picker, pressing back
+picker: retry at centre
+picker: 0 thumbnails for fallback
+picked: false
+PICK FAILED for s948.jpg
 ok
 === s948-05-crop
+on crop screen: false
 ok
 === s948-06-read-whole
-tap MISSED قراءة الصورة كاملة | اقرأ الصورة كاملة | الصورة كاملة
+tap MISSED قراءة الصورة كاملة | Read the whole photo
 read-whole button not found
 ok
 === s948-07-reading
@@ -30,20 +38,26 @@ TEXT2:
 ok
 === a37-01-launch
 ok
-=== a37-02-setup
-tap MISSED تمام، ابدأ
-ok
-=== a37-03-open-photos
+=== a37-02-open-photos
 tap exact 'من الصور'
 ok
+=== a37-03-picker
+picker open: true
+ok
 === a37-04-pick
-tap MISSED a37.jpg | a37
-fallback tap on first grid cell
+picker: thumbnail for a37.jpg at Rect(450, 837 - 576, 963)
+picker: tap cell at 443,915
+picker: left the picker, pressing back
+picker: retry at centre
+picker: 0 thumbnails for fallback
+picked: false
+PICK FAILED for a37.jpg
 ok
 === a37-05-crop
+on crop screen: false
 ok
 === a37-06-read-whole
-tap MISSED قراءة الصورة كاملة | اقرأ الصورة كاملة | الصورة كاملة
+tap MISSED قراءة الصورة كاملة | Read the whole photo
 read-whole button not found
 ok
 === a37-07-reading
