@@ -65,6 +65,16 @@ jobs:
             echo "run ${{ github.run_number }} at $(date -u)" >> ./ci-artifacts-read/stamp.txt
             adb shell dumpsys activity activities > ./ci-artifacts/activity.txt || true
             adb logcat -d -v time > ./ci-artifacts/logcat.txt || true
+            echo "===== READ.LOG (device) ====="
+            adb shell cat /sdcard/Download/devicelog-ci-read/read.log || true
+            echo "===== LS devicelog-ci-read ====="
+            adb shell ls -l /sdcard/Download/devicelog-ci-read || true
+            echo "===== XML/TXT heads ====="
+            for f in $(ls ci-artifacts-read 2>/dev/null | grep -E '\.(xml|txt)$'); do
+              echo "--- $f";
+              head -60 "ci-artifacts-read/$f" 2>/dev/null || true;
+            done
+            echo "===== END ARTIFACTS ====="
 
       - name: Collect test reports
         if: always()
@@ -96,6 +106,6 @@ jobs:
         run: |
           git config user.name "devicelog-ci"
           git config user.email "ci@users.noreply.github.com"
-          git add -A ci-artifacts ci-artifacts-read
-          git commit -m "ci: emulator run ${{ github.run_number }}" || echo "nothing to commit"
+          git add -A -f ci-artifacts ci-artifacts-read
+          git commit --allow-empty -m "ci artifacts ${{ github.run_id }}" || echo "nothing to commit"
           git push || echo "push failed"
