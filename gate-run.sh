@@ -45,16 +45,19 @@ run adb shell am start -n "$ACT"
 sleep 8
 run adb shell am force-stop "$PKG"
 
-say "writing the cached manifest with minVersion 70"
+say "writing the cached manifest with minVersion 70 and the setup-done flag"
 run adb root
 adb wait-for-device
-run adb push gate-assets/update_gate.xml /data/local/tmp/update_gate.xml
 run adb shell "mkdir -p /data/data/$PKG/shared_prefs"
-run adb shell "cat /data/local/tmp/update_gate.xml > /data/data/$PKG/shared_prefs/update_gate.xml"
-run adb shell "chown \$(stat -c %u:%g /data/data/$PKG) /data/data/$PKG/shared_prefs/update_gate.xml"
-run adb shell "chmod 660 /data/data/$PKG/shared_prefs/update_gate.xml"
+for f in update_gate setup; do
+  run adb push "gate-assets/$f.xml" "/data/local/tmp/$f.xml"
+  run adb shell "cat /data/local/tmp/$f.xml > /data/data/$PKG/shared_prefs/$f.xml"
+  run adb shell "chown \$(stat -c %u:%g /data/data/$PKG) /data/data/$PKG/shared_prefs/$f.xml"
+  run adb shell "chmod 660 /data/data/$PKG/shared_prefs/$f.xml"
+done
 run adb shell "restorecon -R /data/data/$PKG/shared_prefs"
-adb shell "cat /data/data/$PKG/shared_prefs/update_gate.xml" > ci-gate/prefs-on-device.txt 2>&1
+{ echo "--- update_gate.xml"; adb shell "cat /data/data/$PKG/shared_prefs/update_gate.xml"
+  echo "--- setup.xml"; adb shell "cat /data/data/$PKG/shared_prefs/setup.xml"; } > ci-gate/prefs-on-device.txt 2>&1
 
 say "going offline"
 run adb shell 'cmd connectivity airplane-mode enable'
@@ -69,6 +72,7 @@ adb exec-out screencap -p > ci-gate/1-gate.png
 adb shell uiautomator dump /sdcard/g1.xml >/dev/null 2>&1
 adb pull /sdcard/g1.xml ci-gate/1-gate.xml >/dev/null 2>&1
 say "shot 1 bytes: $(stat -c%s ci-gate/1-gate.png 2>/dev/null)"
+say "focus: $(adb shell dumpsys window 2>/dev/null | grep -m1 -E 'mCurrentFocus|mFocusedApp')"
 
 set -- $(tap_text 'حدّث دلوقتي')
 say "update button at: ${1:-none} ${2:-none}"
@@ -78,6 +82,7 @@ adb exec-out screencap -p > ci-gate/2-update-failed.png
 adb shell uiautomator dump /sdcard/g2.xml >/dev/null 2>&1
 adb pull /sdcard/g2.xml ci-gate/2-update-failed.xml >/dev/null 2>&1
 say "shot 2 bytes: $(stat -c%s ci-gate/2-update-failed.png 2>/dev/null)"
+say "focus: $(adb shell dumpsys window 2>/dev/null | grep -m1 -E 'mCurrentFocus|mFocusedApp')"
 
 set -- $(tap_text 'جرّب تاني')
 say "retry button at: ${1:-none} ${2:-none}"
@@ -87,7 +92,9 @@ adb exec-out screencap -p > ci-gate/3-retry.png
 adb shell uiautomator dump /sdcard/g3.xml >/dev/null 2>&1
 adb pull /sdcard/g3.xml ci-gate/3-retry.xml >/dev/null 2>&1
 say "shot 3 bytes: $(stat -c%s ci-gate/3-retry.png 2>/dev/null)"
+say "focus: $(adb shell dumpsys window 2>/dev/null | grep -m1 -E 'mCurrentFocus|mFocusedApp')"
 
+adb shell "cat /data/data/$PKG/files/events.log" > ci-gate/app-events.log 2>&1
 adb shell dumpsys activity activities > ci-gate/activity.txt 2>&1
 adb logcat -d -v time > ci-gate/logcat.txt 2>&1
 say "done $(date -u)"

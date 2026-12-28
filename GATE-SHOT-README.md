@@ -8,14 +8,26 @@ No app source is touched, so the CI copy of `app/` keeps its instrumentation hoo
 assets stay the web agent's. The only reason the gate shows is a cached manifest, which is exactly
 the offline path the gate is supposed to handle.
 
-## Files (4, one commit on `main`)
+## Files (5, one commit on `main`)
 
 | file | what |
 |---|---|
 | `.github/workflows/gate-shot.yml` | the workflow (manual dispatch only) |
 | `gate-run.sh` | everything the emulator does, run as `bash gate-run.sh` |
 | `gate-assets/update_gate.xml` | the forced cached manifest (minVersion 70, versionCode 69) |
+| `gate-assets/setup.xml` | `setup/done = true`, so the first-run screen does not cover the gate |
 | `GATE-SHOT-README.md` | this note |
+
+### Why run 2 showed the setup screen
+
+`WebShellActivity.onCreate` starts `SetupActivity` («خلّي التطبيق يشتغل صح») whenever the
+`setup` prefs file has no `done = true`, and only the «تمام، ابدأ» button writes that flag.
+On a fresh install the setup screen sits on top of the shell, and the gate the shell draws
+underneath is never visible. Run 2 wrote `update_gate.xml` but not `setup.xml`.
+
+The fix is a second prefs file, `shared_prefs/setup.xml` with `<boolean name="done" value="true" />`,
+pushed with the same owner and SELinux label as the app's own files before the app starts.
+Nothing in the app changes.
 
 Run 1 of this workflow failed after 100 seconds with "the process /usr/bin/sh failed with exit code 2"
 and produced no files. The step logic now lives in `gate-run.sh` (bash, `set +e`, every command
