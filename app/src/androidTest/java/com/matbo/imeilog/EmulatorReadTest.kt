@@ -143,32 +143,30 @@ class EmulatorReadTest {
     }
 
     private fun pickFile(fileName: String): Boolean {
-        val preview = device.findObject(By.descContains("Preview the file $fileName"))
+        val listToggle = device.findObject(By.res("com.google.android.documentsui:id/sub_menu_list"))
+            ?: device.findObject(By.desc("List view"))
+        if (listToggle != null && pickerOpen()) {
+            log.appendLine("picker: switching to list view")
+            listToggle.click(); sleep(2000)
+        }
+        val row = device.findObject(By.text(fileName)) ?: device.findObject(By.textContains(fileName))
+        if (row != null) {
+            log.appendLine("picker: tapping row " + row.text)
+            row.click(); device.waitForIdle(); sleep(3500)
+            if (onCropScreen()) return true
+            if (!pickerOpen()) { device.pressBack(); sleep(2000) }
+        } else {
+            log.appendLine("picker: no row with text " + fileName)
+        }
+
+        val preview = device.findObject(By.descContains("Preview the file " + fileName))
         if (preview != null) {
             val pb = preview.visibleBounds
-            log.appendLine("picker: thumbnail for $fileName at $pb")
-            val thumbs = device.findObjects(By.res("com.google.android.documentsui:id/icon_thumb"))
-            val thumb = thumbs.firstOrNull { it.visibleBounds.intersect(pb) }
-            val tb = thumb?.visibleBounds ?: pb
-            val x = tb.left + (tb.width() * 0.15f).toInt()
-            val y = tb.centerY()
-            log.appendLine("picker: tap cell at $x,$y")
-            device.click(x, y)
-            device.waitForIdle()
-            sleep(3500)
+            log.appendLine("picker: grid cell at " + pb)
+            device.click(pb.left + (pb.width() * 0.12f).toInt(), pb.centerY())
+            device.waitForIdle(); sleep(3500)
             if (onCropScreen()) return true
-            if (!pickerOpen()) {
-                log.appendLine("picker: left the picker, pressing back")
-                device.pressBack(); sleep(2000)
-                if (onCropScreen()) return true
-            }
-            log.appendLine("picker: retry at centre")
-            device.click(tb.centerX(), tb.centerY())
-            device.waitForIdle(); sleep(3000)
-            if (onCropScreen()) return true
-            if (!pickerOpen()) { device.pressBack(); sleep(1500) }
-        } else {
-            log.appendLine("picker: no thumbnail node for $fileName")
+            if (!pickerOpen()) { device.pressBack(); sleep(2000) }
         }
 
         val search = device.findObject(By.res("com.google.android.documentsui:id/option_menu_search"))
@@ -181,26 +179,15 @@ class EmulatorReadTest {
                 field.setText(fileName.substringBefore('.'))
                 sleep(1500)
                 device.pressEnter(); sleep(3000)
-                val hit = device.findObject(By.descContains("Preview the file $fileName"))
+                val hit = device.findObject(By.textContains(fileName))
+                    ?: device.findObject(By.descContains("Preview the file " + fileName))
                 if (hit != null) {
-                    val hb = hit.visibleBounds
-                    device.click(hb.left + (hb.width() * 0.15f).toInt(), hb.centerY())
-                    device.waitForIdle(); sleep(3000)
+                    hit.click(); device.waitForIdle(); sleep(3000)
                     if (onCropScreen()) return true
                 } else {
                     log.appendLine("picker: search found nothing")
                 }
             }
-        }
-
-        val thumbs = device.findObjects(By.res("com.google.android.documentsui:id/icon_thumb"))
-        log.appendLine("picker: ${thumbs.size} thumbnails for fallback")
-        for (t in thumbs) {
-            val b = t.visibleBounds
-            device.click(b.left + (b.width() * 0.15f).toInt(), b.centerY())
-            device.waitForIdle(); sleep(3000)
-            if (onCropScreen()) return true
-            if (!pickerOpen()) { device.pressBack(); sleep(1500) }
         }
         return false
     }
