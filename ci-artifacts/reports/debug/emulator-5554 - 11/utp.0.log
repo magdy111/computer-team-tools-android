@@ -37,3 +37,4 @@ INFO: Stop logcat streaming.
 INFO: Uninstalling com.matbo.imeilog.debug for device emulator-5554.
 INFO: Uninstalling com.matbo.imeilog.debug.test for device emulator-5554.
 INFO: Execute com.matbo.imeilog.EmulatorFlowTest.walkthrough: PASSED
+INFO: Execute com.matbo.imeilog.EmulatorReadTest.readPhotos: PASSED

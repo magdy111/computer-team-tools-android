@@ -1,0 +1,55 @@
+pkg=com.matbo.imeilog.debug size=Physical size: 320x640
+Override size: 640x1280
+pictures=total 836
+-rw------- 1 u0_a162 u0_a162 641999 2026-12-28 08:04 a37.jpg
+-rw------- 1 u0_a162 u0_a162 201111 2026-12-28 08:04 s948.jpg
+=== s948-01-launch
+ok
+=== s948-02-setup
+tap MISSED تمام، ابدأ
+ok
+=== s948-03-open-photos
+tap exact 'من الصور'
+ok
+=== s948-04-pick
+tap MISSED s948.jpg | s948
+fallback tap on first grid cell
+ok
+=== s948-05-crop
+ok
+=== s948-06-read-whole
+tap MISSED قراءة الصورة كاملة | اقرأ الصورة كاملة | الصورة كاملة
+read-whole button not found
+ok
+=== s948-07-reading
+LABEL: Samsung SM-S948B/DS (IMG_9961)
+TEXT: 
+ok
+=== s948-08-result
+TEXT2: 
+ok
+=== a37-01-launch
+ok
+=== a37-02-setup
+tap MISSED تمام، ابدأ
+ok
+=== a37-03-open-photos
+tap exact 'من الصور'
+ok
+=== a37-04-pick
+tap MISSED a37.jpg | a37
+fallback tap on first grid cell
+ok
+=== a37-05-crop
+ok
+=== a37-06-read-whole
+tap MISSED قراءة الصورة كاملة | اقرأ الصورة كاملة | الصورة كاملة
+read-whole button not found
+ok
+=== a37-07-reading
+LABEL: Samsung SM-A376B/DS (IMG_9781)
+TEXT: 
+ok
+=== a37-08-result
+TEXT2: 
+ok
