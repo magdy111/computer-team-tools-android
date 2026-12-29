@@ -1,5 +1,5 @@
-run 3 started Mon Dec 28 23:53:16 UTC 2026 on Linux ip-10-0-129-164 7.0.0-1021-aws #22-Ubuntu SMP PREEMPT Wed Dec  2 13:39:49 UTC 2026 x86_64 GNU/Linux
-### start Mon Dec 28 23:54:34 UTC 2026 pwd=/home/runner/work/computer-team-tools-android/computer-team-tools-android
+run 4 started Tue Dec 29 04:01:50 UTC 2026 on Linux runnervmee2he 7.0.0-1024-azure #25-Ubuntu SMP PREEMPT Wed Dec  2 14:21:04 UTC 2026 x86_64 GNU/Linux
+### start Tue Dec 29 04:03:16 UTC 2026 pwd=/home/runner/work/computer-team-tools-android/computer-team-tools-android
 ### adb devices
 List of devices attached
 emulator-5554	device
@@ -24,11 +24,12 @@ Starting: Intent { cmp=com.matbo.imeilog/.web.WebShellActivity }
 ### exit=0 :: adb shell am force-stop com.matbo.imeilog
 ### writing the cached manifest with minVersion 70 and the setup-done flag
 ### adb root
+restarting adbd as root
 ### exit=0 :: adb root
 ### adb shell mkdir -p /data/data/com.matbo.imeilog/shared_prefs
 ### exit=0 :: adb shell mkdir -p /data/data/com.matbo.imeilog/shared_prefs
 ### adb push gate-assets/update_gate.xml /data/local/tmp/update_gate.xml
-gate-assets/update_gate.xml: 1 file pushed, 0 skipped. 9.1 MB/s (566 bytes in 0.000s)
+gate-assets/update_gate.xml: 1 file pushed, 0 skipped. 9.5 MB/s (566 bytes in 0.000s)
 ### exit=0 :: adb push gate-assets/update_gate.xml /data/local/tmp/update_gate.xml
 ### adb shell cat /data/local/tmp/update_gate.xml > /data/data/com.matbo.imeilog/shared_prefs/update_gate.xml
 ### exit=0 :: adb shell cat /data/local/tmp/update_gate.xml > /data/data/com.matbo.imeilog/shared_prefs/update_gate.xml
@@ -37,7 +38,7 @@ gate-assets/update_gate.xml: 1 file pushed, 0 skipped. 9.1 MB/s (566 bytes in 0.
 ### adb shell chmod 660 /data/data/com.matbo.imeilog/shared_prefs/update_gate.xml
 ### exit=0 :: adb shell chmod 660 /data/data/com.matbo.imeilog/shared_prefs/update_gate.xml
 ### adb push gate-assets/setup.xml /data/local/tmp/setup.xml
-gate-assets/setup.xml: 1 file pushed, 0 skipped. 1.9 MB/s (111 bytes in 0.000s)
+gate-assets/setup.xml: 1 file pushed, 0 skipped. 0.9 MB/s (111 bytes in 0.000s)
 ### exit=0 :: adb push gate-assets/setup.xml /data/local/tmp/setup.xml
 ### adb shell cat /data/local/tmp/setup.xml > /data/data/com.matbo.imeilog/shared_prefs/setup.xml
 ### exit=0 :: adb shell cat /data/local/tmp/setup.xml > /data/data/com.matbo.imeilog/shared_prefs/setup.xml
@@ -59,26 +60,26 @@ SELinux: Loaded file_contexts
 ### adb shell am start -n com.matbo.imeilog/com.matbo.imeilog.web.WebShellActivity
 Starting: Intent { cmp=com.matbo.imeilog/.web.WebShellActivity }
 ### exit=0 :: adb shell am start -n com.matbo.imeilog/com.matbo.imeilog.web.WebShellActivity
-### shot 1 bytes: 22783
-### focus:   mCurrentFocus=Window{bd1b3ac u0 com.matbo.imeilog/com.matbo.imeilog.web.WebShellActivity}
+### shot 1 bytes: 23121
+### focus:   mCurrentFocus=Window{9b5daa0 u0 com.matbo.imeilog/com.matbo.imeilog.web.WebShellActivity}
 ### update button at: 160 392
-### shot 2 bytes: 26933
-### focus:   mCurrentFocus=Window{bd1b3ac u0 com.matbo.imeilog/com.matbo.imeilog.web.WebShellActivity}
+### shot 2 bytes: 27031
+### focus:   mCurrentFocus=Window{9b5daa0 u0 com.matbo.imeilog/com.matbo.imeilog.web.WebShellActivity}
 ### retry button at: 160 449
-### shot 3 bytes: 26111
-### focus:   mCurrentFocus=Window{bd1b3ac u0 com.matbo.imeilog/com.matbo.imeilog.web.WebShellActivity}
-### done Mon Dec 28 23:55:51 UTC 2026
-total 3540
-drwxr-xr-x  2 runner runner    4096 Dec 28 23:55 .
-drwxr-xr-x 10 runner runner    4096 Dec 28 23:53 ..
--rw-r--r--  1 runner runner   22783 Dec 28 23:55 1-gate.png
--rw-r--r--  1 runner runner    4607 Dec 28 23:55 1-gate.xml
--rw-r--r--  1 runner runner   26933 Dec 28 23:55 2-update-failed.png
--rw-r--r--  1 runner runner    4705 Dec 28 23:55 2-update-failed.xml
--rw-r--r--  1 runner runner   26111 Dec 28 23:55 3-retry.png
--rw-r--r--  1 runner runner    4666 Dec 28 23:55 3-retry.xml
--rw-r--r--  1 runner runner   28537 Dec 28 23:55 activity.txt
--rw-r--r--  1 runner runner    1105 Dec 28 23:55 app-events.log
--rw-r--r--  1 runner runner 3464276 Dec 28 23:55 logcat.txt
--rw-r--r--  1 runner runner     711 Dec 28 23:54 prefs-on-device.txt
--rw-r--r--  1 runner runner    4444 Dec 28 23:55 run.log
+### shot 3 bytes: 26211
+### focus:   mCurrentFocus=Window{9b5daa0 u0 com.matbo.imeilog/com.matbo.imeilog.web.WebShellActivity}
+### done Tue Dec 29 04:04:33 UTC 2026
+total 3676
+drwxr-xr-x  2 runner runner    4096 Dec 29 04:04 .
+drwxr-xr-x 10 runner runner    4096 Dec 29 04:01 ..
+-rw-r--r--  1 runner runner   23121 Dec 29 04:03 1-gate.png
+-rw-r--r--  1 runner runner    4607 Dec 29 04:03 1-gate.xml
+-rw-r--r--  1 runner runner   27031 Dec 29 04:04 2-update-failed.png
+-rw-r--r--  1 runner runner    4705 Dec 29 04:04 2-update-failed.xml
+-rw-r--r--  1 runner runner   26211 Dec 29 04:04 3-retry.png
+-rw-r--r--  1 runner runner    4666 Dec 29 04:04 3-retry.xml
+-rw-r--r--  1 runner runner   28540 Dec 29 04:04 activity.txt
+-rw-r--r--  1 runner runner    1156 Dec 29 04:04 app-events.log
+-rw-r--r--  1 runner runner 3603017 Dec 29 04:04 logcat.txt
+-rw-r--r--  1 runner runner     711 Dec 29 04:03 prefs-on-device.txt
+-rw-r--r--  1 runner runner    4468 Dec 29 04:04 run.log

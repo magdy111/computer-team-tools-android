@@ -3,8 +3,8 @@ Display #0 (activities from top to bottom):
   Stack #10: type=standard mode=fullscreen
   isSleeping=false
   mBounds=Rect(0, 0 - 0, 0)
-    mResumedActivity: ActivityRecord{e2725c1 u0 com.matbo.imeilog/.web.WebShellActivity t10}
-    * Task{4c2aca7 #10 visible=true type=standard mode=fullscreen translucent=false A=10167:com.matbo.imeilog U=0 StackId=10 sz=1}
+    mResumedActivity: ActivityRecord{9b64527 u0 com.matbo.imeilog/.web.WebShellActivity t10}
+    * Task{5e5e97d #10 visible=true type=standard mode=fullscreen translucent=false A=10167:com.matbo.imeilog U=0 StackId=10 sz=1}
       mBounds=Rect(0, 0 - 0, 0)
       mMinWidth=-1 mMinHeight=-1
       userId=0 effectiveUid=u0a167 mCallingUid=0 mUserSetupComplete=true mCallingPackage=com.android.shell mCallingFeatureId=null
@@ -13,22 +13,22 @@ Display #0 (activities from top to bottom):
       mActivityComponent=com.matbo.imeilog/.web.WebShellActivity
       autoRemoveRecents=false isPersistable=true activityType=1
       rootWasReset=false mNeverRelinquishIdentity=true mReuseTask=false mLockTaskAuth=LOCK_TASK_AUTH_PINNABLE
-      Activities=[ActivityRecord{e2725c1 u0 com.matbo.imeilog/.web.WebShellActivity t10}]
+      Activities=[ActivityRecord{9b64527 u0 com.matbo.imeilog/.web.WebShellActivity t10}]
       askedCompatMode=false inRecents=true isAvailable=true
-      mRootProcess=ProcessRecord{8721166 5510:com.matbo.imeilog/u0a167}
+      mRootProcess=ProcessRecord{ed783d4 5724:com.matbo.imeilog/u0a167}
       taskId=10 stackId=10
       mHasBeenVisible=true
       mResizeMode=RESIZE_MODE_RESIZEABLE_VIA_SDK_VERSION mSupportsPictureInPicture=false isResizeable=true
-      lastActiveTime=55185 (inactive for 51s)
-      * Hist #0: ActivityRecord{e2725c1 u0 com.matbo.imeilog/.web.WebShellActivity t10}
+      lastActiveTime=52661 (inactive for 51s)
+      * Hist #0: ActivityRecord{9b64527 u0 com.matbo.imeilog/.web.WebShellActivity t10}
           packageName=com.matbo.imeilog processName=com.matbo.imeilog
           launchedFromUid=0 launchedFromPackage=com.android.shell launchedFromFeature=null userId=0
-          app=ProcessRecord{8721166 5510:com.matbo.imeilog/u0a167}
+          app=ProcessRecord{ed783d4 5724:com.matbo.imeilog/u0a167}
           Intent { flg=0x10000000 cmp=com.matbo.imeilog/.web.WebShellActivity }
-          rootOfTask=true task=Task{4c2aca7 #10 visible=true type=standard mode=fullscreen translucent=false A=10167:com.matbo.imeilog U=0 StackId=10 sz=1}
+          rootOfTask=true task=Task{5e5e97d #10 visible=true type=standard mode=fullscreen translucent=false A=10167:com.matbo.imeilog U=0 StackId=10 sz=1}
           taskAffinity=10167:com.matbo.imeilog
           mActivityComponent=com.matbo.imeilog/.web.WebShellActivity
-          baseDir=/data/app/~~FR9efm16pFeU5iHoTl5UeA==/com.matbo.imeilog-tJ1jZA5UrAfA1qTtss0BXA==/base.apk
+          baseDir=/data/app/~~BtBP-A_mV9ac72KjuKs85Q==/com.matbo.imeilog-r-MUi9yuiB7j6zVtdWFk7g==/base.apk
           dataDir=/data/user/0/com.matbo.imeilog
           stateNotNeeded=false componentSpecified=false mActivityType=standard
           compat={160dpi} labelRes=0x7f090001 icon=0x7f080003 theme=0x7f0a0005
@@ -38,48 +38,48 @@ Display #0 (activities from top to bottom):
           CurrentConfiguration={1.0 310mcc260mnc [en_US] ldltr sw320dp w320dp h616dp 160dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 320, 640) mAppBounds=Rect(0, 0 - 320, 640) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=standard mAlwaysOnTop=undefined mRotation=ROTATION_0} s.1}
           taskDescription: label="null" icon=null iconResource=/0 iconFilename=null primaryColor=ff212121
             backgroundColor=ff303030 statusBarColor=ff0e1113 navigationBarColor=ff0e1113
-          launchFailed=false launchCount=1 lastLaunchTime=-51s484ms
+          launchFailed=false launchCount=1 lastLaunchTime=-51s301ms
           mHaveState=false mIcicle=null
           state=RESUMED stopped=false delayedResume=false finishing=false
           keysPaused=false inHistory=true setToSleep=false idle=true mStartingWindowState=STARTING_WINDOW_SHOWN
           occludesParent=true noDisplay=false immersive=false launchMode=0
           frozenBeforeDestroy=false forceNewConfig=false
           mActivityType=standard
-          windows=[Window{bd1b3ac u0 com.matbo.imeilog/com.matbo.imeilog.web.WebShellActivity}]
+          windows=[Window{9b5daa0 u0 com.matbo.imeilog/com.matbo.imeilog.web.WebShellActivity}]
           windowType=2 hasVisible=true
           mOccludesParent=true mOrientation=-1
           mVisibleRequested=true mVisible=true mClientVisible=true reportedDrawn=true reportedVisible=true
           mNumInterestingWindows=1 mNumDrawnWindows=1 allDrawn=true lastAllDrawn=true)
           startingData=null firstWindowDrawn=true mIsExiting=false
-          nowVisible=true lastVisibleTime=-51s148ms
+          nowVisible=true lastVisibleTime=-50s887ms
           resizeMode=RESIZE_MODE_RESIZEABLE_VIA_SDK_VERSION
           mLastReportedMultiWindowMode=false mLastReportedPictureInPictureMode=false
 
   Stack #1: type=home mode=fullscreen
   isSleeping=false
   mBounds=Rect(0, 0 - 0, 0)
-    mLastPausedActivity: ActivityRecord{1e356fd u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t8}
-    * Task{341f1aa #8 visible=true type=home mode=fullscreen translucent=false I=com.google.android.apps.nexuslauncher/.NexusLauncherActivity U=0 StackId=1 sz=1}
+    mLastPausedActivity: ActivityRecord{8d57706 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t8}
+    * Task{26fd6b2 #8 visible=true type=home mode=fullscreen translucent=false I=com.google.android.apps.nexuslauncher/.NexusLauncherActivity U=0 StackId=1 sz=1}
       mBounds=Rect(0, 0 - 0, 0)
       mMinWidth=-1 mMinHeight=-1
-      userId=0 effectiveUid=u0a155 mCallingUid=u0a155 mUserSetupComplete=true mCallingPackage=com.google.android.apps.nexuslauncher mCallingFeatureId=null
+      userId=0 effectiveUid=u0a153 mCallingUid=u0a153 mUserSetupComplete=true mCallingPackage=com.google.android.apps.nexuslauncher mCallingFeatureId=null
       intent={act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10010000 pkg=com.google.android.apps.nexuslauncher cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity}
       mActivityComponent=com.google.android.apps.nexuslauncher/.NexusLauncherActivity
       autoRemoveRecents=false isPersistable=true activityType=2
       rootWasReset=false mNeverRelinquishIdentity=true mReuseTask=false mLockTaskAuth=LOCK_TASK_AUTH_PINNABLE
-      Activities=[ActivityRecord{1e356fd u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t8}]
+      Activities=[ActivityRecord{8d57706 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t8}]
       askedCompatMode=false inRecents=true isAvailable=true
-      mRootProcess=ProcessRecord{958cc7a 912:com.google.android.apps.nexuslauncher/u0a155}
+      mRootProcess=ProcessRecord{c3b14a8 939:com.google.android.apps.nexuslauncher/u0a153}
       taskId=8 stackId=1
       mHasBeenVisible=true
       mResizeMode=RESIZE_MODE_RESIZEABLE mSupportsPictureInPicture=false isResizeable=true
-      lastActiveTime=55080 (inactive for 51s)
-      * Hist #0: ActivityRecord{1e356fd u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t8}
+      lastActiveTime=52547 (inactive for 51s)
+      * Hist #0: ActivityRecord{8d57706 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t8}
           packageName=com.google.android.apps.nexuslauncher processName=com.google.android.apps.nexuslauncher
-          launchedFromUid=10155 launchedFromPackage=com.google.android.apps.nexuslauncher launchedFromFeature=null userId=0
-          app=ProcessRecord{958cc7a 912:com.google.android.apps.nexuslauncher/u0a155}
+          launchedFromUid=10153 launchedFromPackage=com.google.android.apps.nexuslauncher launchedFromFeature=null userId=0
+          app=ProcessRecord{c3b14a8 939:com.google.android.apps.nexuslauncher/u0a153}
           Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10010000 pkg=com.google.android.apps.nexuslauncher cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity (has extras) }
-          rootOfTask=true task=Task{341f1aa #8 visible=true type=home mode=fullscreen translucent=false I=com.google.android.apps.nexuslauncher/.NexusLauncherActivity U=0 StackId=1 sz=1}
+          rootOfTask=true task=Task{26fd6b2 #8 visible=true type=home mode=fullscreen translucent=false I=com.google.android.apps.nexuslauncher/.NexusLauncherActivity U=0 StackId=1 sz=1}
           taskAffinity=null
           mActivityComponent=com.google.android.apps.nexuslauncher/.NexusLauncherActivity
           baseDir=/system_ext/priv-app/NexusLauncherRelease/NexusLauncherRelease.apk
@@ -87,27 +87,27 @@ Display #0 (activities from top to bottom):
           stateNotNeeded=true componentSpecified=false mActivityType=home
           compat={160dpi} labelRes=0x7f10004f icon=0x7f080208 theme=0x7f11000a
           mLastReportedConfigurations:
-            mGlobalConfig={1.0 310mcc260mnc [en_US] ldltr sw320dp w320dp h616dp 160dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 320, 640) mAppBounds=Rect(0, 0 - 320, 640) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=home mAlwaysOnTop=undefined mRotation=ROTATION_0} s.25}
+            mGlobalConfig={1.0 310mcc260mnc [en_US] ldltr sw320dp w320dp h616dp 160dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 320, 640) mAppBounds=Rect(0, 0 - 320, 640) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=home mAlwaysOnTop=undefined mRotation=ROTATION_0} s.23}
             mOverrideConfig={1.0 310mcc260mnc [en_US] ldltr sw320dp w320dp h616dp 160dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 320, 640) mAppBounds=Rect(0, 0 - 320, 640) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=home mAlwaysOnTop=undefined mRotation=ROTATION_0} s.2}
           CurrentConfiguration={1.0 310mcc260mnc [en_US] ldltr sw320dp w320dp h616dp 160dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 320, 640) mAppBounds=Rect(0, 0 - 320, 640) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=home mAlwaysOnTop=undefined mRotation=ROTATION_0} s.2}
           RequestedOverrideConfiguration={0.0 ?mcc?mnc ?localeList ?layoutDir ?swdp ?wdp ?hdp ?density ?lsize ?long ?ldr ?wideColorGamut ?orien ?uimode ?night ?touch ?keyb/?/? ?nav/? winConfig={ mBounds=Rect(0, 0 - 0, 0) mAppBounds=null mWindowingMode=undefined mDisplayWindowingMode=undefined mActivityType=home mAlwaysOnTop=undefined mRotation=undefined}}
           taskDescription: label="null" icon=null iconResource=/0 iconFilename=null primaryColor=fff5f5f5
             backgroundColor=fffafafa statusBarColor=0 navigationBarColor=0
-          launchFailed=false launchCount=0 lastLaunchTime=-1m19s149ms
-          mHaveState=true mIcicle=Bundle[mParcelledData.dataSize=3712]
+          launchFailed=false launchCount=0 lastLaunchTime=-1m19s321ms
+          mHaveState=true mIcicle=Bundle[mParcelledData.dataSize=3920]
           state=STOPPED stopped=true delayedResume=false finishing=false
           keysPaused=false inHistory=true setToSleep=false idle=true mStartingWindowState=STARTING_WINDOW_NOT_SHOWN
           occludesParent=true noDisplay=false immersive=false launchMode=2
           frozenBeforeDestroy=false forceNewConfig=false
           mActivityType=home
-          windows=[Window{ccd1b7c u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}, Window{c45970f u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}]
+          windows=[Window{80f7175 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}, Window{17a53f u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}]
           windowType=2 hasVisible=true
           mOccludesParent=true mOrientation=5
           mVisibleRequested=false mVisible=false mClientVisible=false reportedDrawn=false reportedVisible=false
           mAppStopped=true
           mNumInterestingWindows=2 mNumDrawnWindows=2 allDrawn=true lastAllDrawn=true)
           startingData=null firstWindowDrawn=true mIsExiting=false
-          nowVisible=false lastVisibleTime=-56s734ms
+          nowVisible=false lastVisibleTime=-56s345ms
           connections={}
           resizeMode=RESIZE_MODE_RESIZEABLE
           mLastReportedMultiWindowMode=false mLastReportedPictureInPictureMode=false
@@ -121,20 +121,20 @@ Display #0 (activities from top to bottom):
   mBounds=Rect(0, 337 - 320, 640)
 
   Resumed activities in task display areas (from top to bottom):
-    Resumed: ActivityRecord{e2725c1 u0 com.matbo.imeilog/.web.WebShellActivity t10}
+    Resumed: ActivityRecord{9b64527 u0 com.matbo.imeilog/.web.WebShellActivity t10}
 
-  ResumedActivity: ActivityRecord{e2725c1 u0 com.matbo.imeilog/.web.WebShellActivity t10}
+  ResumedActivity: ActivityRecord{9b64527 u0 com.matbo.imeilog/.web.WebShellActivity t10}
 
 ActivityStackSupervisor state:
-  topDisplayFocusedStack=Task{4c2aca7 #10 visible=true type=standard mode=fullscreen translucent=false A=10167:com.matbo.imeilog U=0 StackId=10 sz=1}
-  mLastOrientationSource=ActivityRecord{e2725c1 u0 com.matbo.imeilog/.web.WebShellActivity t10}
+  topDisplayFocusedStack=Task{5e5e97d #10 visible=true type=standard mode=fullscreen translucent=false A=10167:com.matbo.imeilog U=0 StackId=10 sz=1}
+  mLastOrientationSource=ActivityRecord{9b64527 u0 com.matbo.imeilog/.web.WebShellActivity t10}
   Display: mDisplayId=0 stacks=4
     init=320x640 160dpi cur=320x640 app=320x640 rng=320x296-640x616
     deferred=false mLayoutNeeded=false mTouchExcludeRegion=SkRegion((0,0,320,640))
 
   mLayoutSeq=129
-  mCurrentFocus=Window{bd1b3ac u0 com.matbo.imeilog/com.matbo.imeilog.web.WebShellActivity}
-  mFocusedApp=ActivityRecord{e2725c1 u0 com.matbo.imeilog/.web.WebShellActivity t10}
+  mCurrentFocus=Window{9b5daa0 u0 com.matbo.imeilog/com.matbo.imeilog.web.WebShellActivity}
+  mFocusedApp=ActivityRecord{9b64527 u0 com.matbo.imeilog/.web.WebShellActivity t10}
   mLastStatusBarVisibility=0x8008
 
   displayId=0
@@ -143,24 +143,24 @@ ActivityStackSupervisor state:
 
   Task display areas in top down Z order:
     TaskDisplayArea DefaultTaskDisplayArea
-      mLastOrientationSource=Task{4c2aca7 #10 visible=true type=standard mode=fullscreen translucent=false A=10167:com.matbo.imeilog U=0 StackId=10 sz=1}
-      mPreferredTopFocusableStack=Task{4c2aca7 #10 visible=true type=standard mode=fullscreen translucent=false A=10167:com.matbo.imeilog U=0 StackId=10 sz=1}
-      mLastFocusedStack=Task{4c2aca7 #10 visible=true type=standard mode=fullscreen translucent=false A=10167:com.matbo.imeilog U=0 StackId=10 sz=1}
+      mLastOrientationSource=Task{5e5e97d #10 visible=true type=standard mode=fullscreen translucent=false A=10167:com.matbo.imeilog U=0 StackId=10 sz=1}
+      mPreferredTopFocusableStack=Task{5e5e97d #10 visible=true type=standard mode=fullscreen translucent=false A=10167:com.matbo.imeilog U=0 StackId=10 sz=1}
+      mLastFocusedStack=Task{5e5e97d #10 visible=true type=standard mode=fullscreen translucent=false A=10167:com.matbo.imeilog U=0 StackId=10 sz=1}
       Application tokens in top down Z order:
-      * Task{4c2aca7 #10 visible=true type=standard mode=fullscreen translucent=false A=10167:com.matbo.imeilog U=0 StackId=10 sz=1}
-        mLastOrientationSource=ActivityRecord{e2725c1 u0 com.matbo.imeilog/.web.WebShellActivity t10}
+      * Task{5e5e97d #10 visible=true type=standard mode=fullscreen translucent=false A=10167:com.matbo.imeilog U=0 StackId=10 sz=1}
+        mLastOrientationSource=ActivityRecord{9b64527 u0 com.matbo.imeilog/.web.WebShellActivity t10}
         bounds=[0,0][320,640]
-        * ActivityRecord{e2725c1 u0 com.matbo.imeilog/.web.WebShellActivity t10}
-      * Task{3b336bf #1 visible=false type=home mode=fullscreen translucent=true I=com.google.android.apps.nexuslauncher/.NexusLauncherActivity U=0 StackId=1 sz=1}
-        mLastOrientationSource=Task{341f1aa #8 visible=true type=home mode=fullscreen translucent=false I=com.google.android.apps.nexuslauncher/.NexusLauncherActivity U=0 StackId=1 sz=1}
+        * ActivityRecord{9b64527 u0 com.matbo.imeilog/.web.WebShellActivity t10}
+      * Task{b7b2c5a #1 visible=false type=home mode=fullscreen translucent=true I=com.google.android.apps.nexuslauncher/.NexusLauncherActivity U=0 StackId=1 sz=1}
+        mLastOrientationSource=Task{26fd6b2 #8 visible=true type=home mode=fullscreen translucent=false I=com.google.android.apps.nexuslauncher/.NexusLauncherActivity U=0 StackId=1 sz=1}
         bounds=[0,0][320,640]
-        * Task{341f1aa #8 visible=true type=home mode=fullscreen translucent=false I=com.google.android.apps.nexuslauncher/.NexusLauncherActivity U=0 StackId=1 sz=1}
-          mLastOrientationSource=ActivityRecord{1e356fd u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t8}
+        * Task{26fd6b2 #8 visible=true type=home mode=fullscreen translucent=false I=com.google.android.apps.nexuslauncher/.NexusLauncherActivity U=0 StackId=1 sz=1}
+          mLastOrientationSource=ActivityRecord{8d57706 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t8}
           bounds=[0,0][320,640]
-          * ActivityRecord{1e356fd u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t8}
-      * Task{be7a258 #5 visible=false type=undefined mode=split-screen-primary translucent=true ?? U=0 StackId=5 sz=0}
+          * ActivityRecord{8d57706 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t8}
+      * Task{4c7aab7 #5 visible=false type=undefined mode=split-screen-primary translucent=true ?? U=0 StackId=5 sz=0}
         bounds=[0,0][320,327]
-      * Task{e4a12a3 #6 visible=false type=undefined mode=split-screen-secondary translucent=true ?? U=0 StackId=6 sz=0}
+      * Task{c41318d #6 visible=false type=undefined mode=split-screen-secondary translucent=true ?? U=0 StackId=6 sz=0}
         bounds=[0,337][320,640]
 
   no ScreenRotationAnimation 
@@ -196,14 +196,14 @@ ActivityStackSupervisor state:
     mKeyguardDrawComplete=true mWindowManagerDrawComplete=true
     mHdmiPlugged=false
     mLastSystemUiFlags=0x8008 mResettingSystemUiFlags=0x0 mForceClearedSystemUiFlags=0x0
-    mShowingDream=false mDreamingLockscreen=false    mStatusBar=Window{dc4fe07 u0 StatusBar}    mExpandedPanel=Window{2bb827a u0 NotificationShade} isKeyguardShowing=false
-    mFocusedWindow=Window{bd1b3ac u0 com.matbo.imeilog/com.matbo.imeilog.web.WebShellActivity}
-    mTopFullscreenOpaqueWindowState=Window{bd1b3ac u0 com.matbo.imeilog/com.matbo.imeilog.web.WebShellActivity}
-    mTopFullscreenOpaqueOrDimmingWindowState=Window{bd1b3ac u0 com.matbo.imeilog/com.matbo.imeilog.web.WebShellActivity}
+    mShowingDream=false mDreamingLockscreen=false    mStatusBar=Window{ae112c7 u0 StatusBar}    mExpandedPanel=Window{ffd568a u0 NotificationShade} isKeyguardShowing=false
+    mFocusedWindow=Window{9b5daa0 u0 com.matbo.imeilog/com.matbo.imeilog.web.WebShellActivity}
+    mTopFullscreenOpaqueWindowState=Window{9b5daa0 u0 com.matbo.imeilog/com.matbo.imeilog.web.WebShellActivity}
+    mTopFullscreenOpaqueOrDimmingWindowState=Window{9b5daa0 u0 com.matbo.imeilog/com.matbo.imeilog.web.WebShellActivity}
     mTopIsFullscreen=false
     mForceStatusBar=false    mForceShowSystemBarsFromExternal=false mAllowLockscreenWhenOn=false
     Looper state:
-      Looper (android.ui, tid 20) {fa1d469}
+      Looper (android.ui, tid 20) {f3906fc}
         (Total messages: 0, polling=true, quitting=false)
 
   DisplayRotation
@@ -225,7 +225,7 @@ ActivityStackSupervisor state:
         mLastFilteredX=0.0
         mLastFilteredY=9.776321
         mLastFilteredZ=0.812345
-        mLastFilteredTimestampNanos=106608164447 (9.509169ms ago)
+        mLastFilteredTimestampNanos=103847702503 (39.30072ms ago)
         mTiltHistory={last: 5.0}
         mFlat=false
         mSwinging=false
@@ -241,7 +241,7 @@ ActivityStackSupervisor state:
     mFixedToUserRotation=false
 
   InputConsumers:
-    name=recents_animation_input_consumer pid=912 user=UserHandle{0}
+    name=recents_animation_input_consumer pid=939 user=UserHandle{0}
 
   WindowInsetsStateController
     InsetsState
@@ -250,36 +250,36 @@ ActivityStackSupervisor state:
       InsetsSource type=ITYPE_TOP_TAPPABLE_ELEMENT frame=[0,0][320,24] visible=true
       InsetsSource type=ITYPE_IME frame=[0,0][0,0] visible=false
     Control map:
-    ITYPE_IME -> Window{bd1b3ac u0 com.matbo.imeilog/com.matbo.imeilog.web.WebShellActivity}
-    ITYPE_STATUS_BAR -> Window{bd1b3ac u0 com.matbo.imeilog/com.matbo.imeilog.web.WebShellActivity}
+    ITYPE_IME -> Window{9b5daa0 u0 com.matbo.imeilog/com.matbo.imeilog.web.WebShellActivity}
+    ITYPE_STATUS_BAR -> Window{9b5daa0 u0 com.matbo.imeilog/com.matbo.imeilog.web.WebShellActivity}
     InsetsSourceProviders map:
     ITYPE_IME -> 
   InsetsSourceProvider
    mSource=    InsetsSource type=ITYPE_IME frame=[0,0][0,0] visible=false
-   mControl=    InsetsSourceControl type=ITYPE_IME mLeash=Surface(name=Surface(name=9b0d7be InputMethod)/@0x7423935 - animation-leash)/@0xf9cdc20 mSurfacePosition=Point(0, 640)
+   mControl=    InsetsSourceControl type=ITYPE_IME mLeash=Surface(name=Surface(name=3856009 InputMethod)/@0xb3caa3c - animation-leash)/@0x64a272c mSurfacePosition=Point(0, 616)
    mFakeControl=    InsetsSourceControl type=ITYPE_IME mLeash=null mSurfacePosition=Point(0, 0)
- mIsLeashReadyForDispatching=true mImeOverrideFrame=Rect(0, 0 - 0, 0)   mWin=    mDisplayId=0 rootTaskId=1 mSession=Session{23317b2 1377:u0a10131} mClient=android.os.BinderProxy@1962e79
-    mOwnerUid=10131 showForAllUsers=false package=com.google.android.inputmethod.latin appop=NONE
+ mIsLeashReadyForDispatching=true mImeOverrideFrame=Rect(0, 0 - 0, 0)   mWin=    mDisplayId=0 rootTaskId=1 mSession=Session{382ba44 1467:u0a10132} mClient=android.os.BinderProxy@3bfcd10
+    mOwnerUid=10132 showForAllUsers=false package=com.google.android.inputmethod.latin appop=NONE
     mAttrs={(0,0)(fillxwrap) gr=BOTTOM CENTER_VERTICAL sim={adjust=pan forwardNavigation} ty=INPUT_METHOD fmt=TRANSPARENT wanim=0x1030056
       fl=NOT_FOCUSABLE LAYOUT_IN_SCREEN SPLIT_TOUCH HARDWARE_ACCELERATED DRAWS_SYSTEM_BAR_BACKGROUNDS
       pfl=FIT_INSETS_CONTROLLED
       fitTypes=STATUS_BARS NAVIGATION_BARS
       fitSides=LEFT TOP RIGHT
       fitIgnoreVis}
-    Requested w=320 h=0 mLayoutSeq=43
+    Requested w=320 h=24 mLayoutSeq=43
     mIsImWindow=true mIsWallpaper=false mIsFloatingLayer=true mWallpaperVisible=false
     mHasSurface=false isReadyForDisplay()=false mWindowRemovalAllowed=false
     ContainerAnimator:
-      mLeash=Surface(name=Surface(name=9b0d7be InputMethod)/@0x7423935 - animation-leash)/@0xf9cdc20 mAnimationType=32
-      Animation: com.android.server.wm.InsetsSourceProvider$ControlAdapter@abc0f9b
+      mLeash=Surface(name=Surface(name=3856009 InputMethod)/@0xb3caa3c - animation-leash)/@0x64a272c mAnimationType=32
+      Animation: com.android.server.wm.InsetsSourceProvider$ControlAdapter@8ef6ad7
         ControlAdapter
-         mCapturedLeash=Surface(name=Surface(name=9b0d7be InputMethod)/@0x7423935 - animation-leash)/@0xf9cdc20    WindowStateAnimator{400bbfa InputMethod}:
+         mCapturedLeash=Surface(name=Surface(name=3856009 InputMethod)/@0xb3caa3c - animation-leash)/@0x64a272c    WindowStateAnimator{b42101 InputMethod}:
       mShownAlpha=0.0 mAlpha=1.0 mLastAlpha=0.0
     mForceSeamlesslyRotate=false seamlesslyRotate: pending=null finishedFrameNumber=0
     isOnScreen=false
     isVisible=false
    mAdapter=    ControlAdapter
-     mCapturedLeash=Surface(name=Surface(name=9b0d7be InputMethod)/@0x7423935 - animation-leash)/@0xf9cdc20   mControlTarget=    mDisplayId=0 rootTaskId=10 mSession=Session{2a1f80 5510:u0a10167} mClient=android.os.BinderProxy@56e6d5f
+     mCapturedLeash=Surface(name=Surface(name=3856009 InputMethod)/@0xb3caa3c - animation-leash)/@0x64a272c   mControlTarget=    mDisplayId=0 rootTaskId=10 mSession=Session{13fb15d 5724:u0a10167} mClient=android.os.BinderProxy@e87c7a3
     mOwnerUid=10167 showForAllUsers=false package=com.matbo.imeilog appop=NONE
     mAttrs={(0,0)(fillxfill) sim={adjust=resize forwardNavigation} ty=BASE_APPLICATION wanim=0x10302fe
       fl=LAYOUT_IN_SCREEN LAYOUT_INSET_DECOR SPLIT_TOUCH HARDWARE_ACCELERATED DRAWS_SYSTEM_BAR_BACKGROUNDS
@@ -287,7 +287,7 @@ ActivityStackSupervisor state:
       fitSides=}
     Requested w=320 h=640 mLayoutSeq=129
     mHasSurface=true isReadyForDisplay()=true mWindowRemovalAllowed=false
-    WindowStateAnimator{fa4e25 com.matbo.imeilog/com.matbo.imeilog.web.WebShellActivity}:
+    WindowStateAnimator{58d96e8 com.matbo.imeilog/com.matbo.imeilog.web.WebShellActivity}:
       Surface: shown=true layer=0 alpha=1.0 rect=(0.0,0.0) 320 x 640 transform=(1.0, 0.0, 1.0, 0.0)
     mForceSeamlesslyRotate=false seamlesslyRotate: pending=null finishedFrameNumber=0
     isOnScreen=true
@@ -296,7 +296,7 @@ ActivityStackSupervisor state:
   InsetsSourceProvider
    mSource=    InsetsSource type=ITYPE_TOP_TAPPABLE_ELEMENT frame=[0,0][320,24] visible=true
    mFakeControl=    InsetsSourceControl type=ITYPE_TOP_TAPPABLE_ELEMENT mLeash=null mSurfacePosition=Point(0, 0)
- mIsLeashReadyForDispatching=true mImeOverrideFrame=Rect(0, 0 - 0, 0)   mWin=    mDisplayId=0 rootTaskId=1 mSession=Session{93afeed 715:u0a10157} mClient=android.os.BinderProxy@efb0021
+ mIsLeashReadyForDispatching=true mImeOverrideFrame=Rect(0, 0 - 0, 0)   mWin=    mDisplayId=0 rootTaskId=1 mSession=Session{a828a00 701:u0a10157} mClient=android.os.BinderProxy@4dc56e1
     mOwnerUid=10157 showForAllUsers=true package=com.android.systemui appop=NONE
     mAttrs={(0,0)(fillx24) gr=TOP CENTER_VERTICAL sim={adjust=pan} layoutInDisplayCutoutMode=always ty=STATUS_BAR fmt=TRANSLUCENT
       fl=NOT_FOCUSABLE SPLIT_TOUCH HARDWARE_ACCELERATED DRAWS_SYSTEM_BAR_BACKGROUNDS
@@ -304,12 +304,12 @@ ActivityStackSupervisor state:
     Requested w=320 h=24 mLayoutSeq=129
     mHasSurface=true isReadyForDisplay()=true mWindowRemovalAllowed=false
     ContainerAnimator:
-      mLeash=Surface(name=Surface(name=dc4fe07 StatusBar)/@0x6f05178 - animation-leash)/@0xbb60f38 mAnimationType=32
-      Animation: com.android.server.wm.InsetsSourceProvider$ControlAdapter@277bb11
+      mLeash=Surface(name=Surface(name=ae112c7 StatusBar)/@0x847fd14 - animation-leash)/@0x9c82fc4 mAnimationType=32
+      Animation: com.android.server.wm.InsetsSourceProvider$ControlAdapter@e623ead
         ControlAdapter
-         mCapturedLeash=Surface(name=Surface(name=dc4fe07 StatusBar)/@0x6f05178 - animation-leash)/@0xbb60f38    WindowStateAnimator{af265ab StatusBar}:
+         mCapturedLeash=Surface(name=Surface(name=ae112c7 StatusBar)/@0x847fd14 - animation-leash)/@0x9c82fc4    WindowStateAnimator{6868ba6 StatusBar}:
       Surface: shown=true layer=0 alpha=1.0 rect=(0.0,0.0) 320 x 24 transform=(1.0, 0.0, 1.0, 0.0)
-    mLastFreezeDuration=+24s856ms
+    mLastFreezeDuration=+22s507ms
     mForceSeamlesslyRotate=false seamlesslyRotate: pending=null finishedFrameNumber=0
     isOnScreen=true
     isVisible=true
@@ -317,7 +317,7 @@ ActivityStackSupervisor state:
   InsetsSourceProvider
    mSource=    InsetsSource type=ITYPE_TOP_GESTURES frame=[0,0][320,24] visible=true
    mFakeControl=    InsetsSourceControl type=ITYPE_TOP_GESTURES mLeash=null mSurfacePosition=Point(0, 0)
- mIsLeashReadyForDispatching=true mImeOverrideFrame=Rect(0, 0 - 0, 0)   mWin=    mDisplayId=0 rootTaskId=1 mSession=Session{93afeed 715:u0a10157} mClient=android.os.BinderProxy@efb0021
+ mIsLeashReadyForDispatching=true mImeOverrideFrame=Rect(0, 0 - 0, 0)   mWin=    mDisplayId=0 rootTaskId=1 mSession=Session{a828a00 701:u0a10157} mClient=android.os.BinderProxy@4dc56e1
     mOwnerUid=10157 showForAllUsers=true package=com.android.systemui appop=NONE
     mAttrs={(0,0)(fillx24) gr=TOP CENTER_VERTICAL sim={adjust=pan} layoutInDisplayCutoutMode=always ty=STATUS_BAR fmt=TRANSLUCENT
       fl=NOT_FOCUSABLE SPLIT_TOUCH HARDWARE_ACCELERATED DRAWS_SYSTEM_BAR_BACKGROUNDS
@@ -325,21 +325,21 @@ ActivityStackSupervisor state:
     Requested w=320 h=24 mLayoutSeq=129
     mHasSurface=true isReadyForDisplay()=true mWindowRemovalAllowed=false
     ContainerAnimator:
-      mLeash=Surface(name=Surface(name=dc4fe07 StatusBar)/@0x6f05178 - animation-leash)/@0xbb60f38 mAnimationType=32
-      Animation: com.android.server.wm.InsetsSourceProvider$ControlAdapter@277bb11
+      mLeash=Surface(name=Surface(name=ae112c7 StatusBar)/@0x847fd14 - animation-leash)/@0x9c82fc4 mAnimationType=32
+      Animation: com.android.server.wm.InsetsSourceProvider$ControlAdapter@e623ead
         ControlAdapter
-         mCapturedLeash=Surface(name=Surface(name=dc4fe07 StatusBar)/@0x6f05178 - animation-leash)/@0xbb60f38    WindowStateAnimator{af265ab StatusBar}:
+         mCapturedLeash=Surface(name=Surface(name=ae112c7 StatusBar)/@0x847fd14 - animation-leash)/@0x9c82fc4    WindowStateAnimator{6868ba6 StatusBar}:
       Surface: shown=true layer=0 alpha=1.0 rect=(0.0,0.0) 320 x 24 transform=(1.0, 0.0, 1.0, 0.0)
-    mLastFreezeDuration=+24s856ms
+    mLastFreezeDuration=+22s507ms
     mForceSeamlesslyRotate=false seamlesslyRotate: pending=null finishedFrameNumber=0
     isOnScreen=true
     isVisible=true
     ITYPE_STATUS_BAR -> 
   InsetsSourceProvider
    mSource=    InsetsSource type=ITYPE_STATUS_BAR frame=[0,0][320,24] visible=true
-   mControl=    InsetsSourceControl type=ITYPE_STATUS_BAR mLeash=Surface(name=Surface(name=dc4fe07 StatusBar)/@0x6f05178 - animation-leash)/@0xbb60f38 mSurfacePosition=Point(0, 0)
+   mControl=    InsetsSourceControl type=ITYPE_STATUS_BAR mLeash=Surface(name=Surface(name=ae112c7 StatusBar)/@0x847fd14 - animation-leash)/@0x9c82fc4 mSurfacePosition=Point(0, 0)
    mFakeControl=    InsetsSourceControl type=ITYPE_STATUS_BAR mLeash=null mSurfacePosition=Point(0, 0)
- mIsLeashReadyForDispatching=true mImeOverrideFrame=Rect(0, 0 - 0, 0)   mWin=    mDisplayId=0 rootTaskId=1 mSession=Session{93afeed 715:u0a10157} mClient=android.os.BinderProxy@efb0021
+ mIsLeashReadyForDispatching=true mImeOverrideFrame=Rect(0, 0 - 0, 0)   mWin=    mDisplayId=0 rootTaskId=1 mSession=Session{a828a00 701:u0a10157} mClient=android.os.BinderProxy@4dc56e1
     mOwnerUid=10157 showForAllUsers=true package=com.android.systemui appop=NONE
     mAttrs={(0,0)(fillx24) gr=TOP CENTER_VERTICAL sim={adjust=pan} layoutInDisplayCutoutMode=always ty=STATUS_BAR fmt=TRANSLUCENT
       fl=NOT_FOCUSABLE SPLIT_TOUCH HARDWARE_ACCELERATED DRAWS_SYSTEM_BAR_BACKGROUNDS
@@ -347,17 +347,17 @@ ActivityStackSupervisor state:
     Requested w=320 h=24 mLayoutSeq=129
     mHasSurface=true isReadyForDisplay()=true mWindowRemovalAllowed=false
     ContainerAnimator:
-      mLeash=Surface(name=Surface(name=dc4fe07 StatusBar)/@0x6f05178 - animation-leash)/@0xbb60f38 mAnimationType=32
-      Animation: com.android.server.wm.InsetsSourceProvider$ControlAdapter@277bb11
+      mLeash=Surface(name=Surface(name=ae112c7 StatusBar)/@0x847fd14 - animation-leash)/@0x9c82fc4 mAnimationType=32
+      Animation: com.android.server.wm.InsetsSourceProvider$ControlAdapter@e623ead
         ControlAdapter
-         mCapturedLeash=Surface(name=Surface(name=dc4fe07 StatusBar)/@0x6f05178 - animation-leash)/@0xbb60f38    WindowStateAnimator{af265ab StatusBar}:
+         mCapturedLeash=Surface(name=Surface(name=ae112c7 StatusBar)/@0x847fd14 - animation-leash)/@0x9c82fc4    WindowStateAnimator{6868ba6 StatusBar}:
       Surface: shown=true layer=0 alpha=1.0 rect=(0.0,0.0) 320 x 24 transform=(1.0, 0.0, 1.0, 0.0)
-    mLastFreezeDuration=+24s856ms
+    mLastFreezeDuration=+22s507ms
     mForceSeamlesslyRotate=false seamlesslyRotate: pending=null finishedFrameNumber=0
     isOnScreen=true
     isVisible=true
    mAdapter=    ControlAdapter
-     mCapturedLeash=Surface(name=Surface(name=dc4fe07 StatusBar)/@0x6f05178 - animation-leash)/@0xbb60f38   mControlTarget=    mDisplayId=0 rootTaskId=10 mSession=Session{2a1f80 5510:u0a10167} mClient=android.os.BinderProxy@56e6d5f
+     mCapturedLeash=Surface(name=Surface(name=ae112c7 StatusBar)/@0x847fd14 - animation-leash)/@0x9c82fc4   mControlTarget=    mDisplayId=0 rootTaskId=10 mSession=Session{13fb15d 5724:u0a10167} mClient=android.os.BinderProxy@e87c7a3
     mOwnerUid=10167 showForAllUsers=false package=com.matbo.imeilog appop=NONE
     mAttrs={(0,0)(fillxfill) sim={adjust=resize forwardNavigation} ty=BASE_APPLICATION wanim=0x10302fe
       fl=LAYOUT_IN_SCREEN LAYOUT_INSET_DECOR SPLIT_TOUCH HARDWARE_ACCELERATED DRAWS_SYSTEM_BAR_BACKGROUNDS
@@ -365,7 +365,7 @@ ActivityStackSupervisor state:
       fitSides=}
     Requested w=320 h=640 mLayoutSeq=129
     mHasSurface=true isReadyForDisplay()=true mWindowRemovalAllowed=false
-    WindowStateAnimator{fa4e25 com.matbo.imeilog/com.matbo.imeilog.web.WebShellActivity}:
+    WindowStateAnimator{58d96e8 com.matbo.imeilog/com.matbo.imeilog.web.WebShellActivity}:
       Surface: shown=true layer=0 alpha=1.0 rect=(0.0,0.0) 320 x 640 transform=(1.0, 0.0, 1.0, 0.0)
     mForceSeamlesslyRotate=false seamlesslyRotate: pending=null finishedFrameNumber=0
     isOnScreen=true
@@ -392,13 +392,13 @@ ActivityStackSupervisor state:
   TaskOrganizerController:
     Per windowing mode:
       pinned:
-        android.window.ITaskOrganizer$Stub$Proxy@badf169 uid=10157:
+        android.window.ITaskOrganizer$Stub$Proxy@1a10c01 uid=10157:
       split-screen-primary:
-        android.window.ITaskOrganizer$Stub$Proxy@8d3f7ee uid=10157:
-          Task{be7a258 #5 visible=false type=undefined mode=split-screen-primary translucent=true ?? U=0 StackId=5 sz=0}
-          Task{e4a12a3 #6 visible=false type=undefined mode=split-screen-secondary translucent=true ?? U=0 StackId=6 sz=0}
+        android.window.ITaskOrganizer$Stub$Proxy@d009aa6 uid=10157:
+          Task{4c7aab7 #5 visible=false type=undefined mode=split-screen-primary translucent=true ?? U=0 StackId=5 sz=0}
+          Task{c41318d #6 visible=false type=undefined mode=split-screen-secondary translucent=true ?? U=0 StackId=6 sz=0}
       split-screen-secondary:
-        android.window.ITaskOrganizer$Stub$Proxy@8d3f7ee uid=10157:
-          Task{be7a258 #5 visible=false type=undefined mode=split-screen-primary translucent=true ?? U=0 StackId=5 sz=0}
-          Task{e4a12a3 #6 visible=false type=undefined mode=split-screen-secondary translucent=true ?? U=0 StackId=6 sz=0}
+        android.window.ITaskOrganizer$Stub$Proxy@d009aa6 uid=10157:
+          Task{4c7aab7 #5 visible=false type=undefined mode=split-screen-primary translucent=true ?? U=0 StackId=5 sz=0}
+          Task{c41318d #6 visible=false type=undefined mode=split-screen-secondary translucent=true ?? U=0 StackId=6 sz=0}
 
