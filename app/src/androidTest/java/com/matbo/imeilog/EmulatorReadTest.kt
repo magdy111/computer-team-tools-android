@@ -61,6 +61,21 @@ class EmulatorReadTest {
         log.appendLine("run-ts=" + System.currentTimeMillis())
         log.appendLine("pkg=$pkg size=" + shell("wm size"))
         log.appendLine("pictures=" + shell("ls -l /sdcard/Pictures"))
+        /* النسخة اللي بيتقاس عليها فعلًا — من غير السطر ده إحنا مش عارفين بنقيس أنهي ويب */
+        try {
+            val tp = InstrumentationRegistry.getInstrumentation().targetContext
+            val wp = tp.getSharedPreferences("web_pack", android.content.Context.MODE_PRIVATE)
+            log.appendLine("webRunning=" + (wp.getString("version", null) ?: "(bundled)"))
+            log.appendLine("webDir=" + (wp.getString("dir", null) ?: "-"))
+            /* إصلاح الـinput (hidden → ١ بكسل شفاف) لازم يكون في النسخة اللي بنختبرها */
+            val dir = wp.getString("dir", null)
+            if (dir != null) {
+                val idx = java.io.File(dir, "index.html")
+                val txt = if (idx.isFile) idx.readText() else ""
+                val at = txt.indexOf("fileInMain")
+                log.appendLine("fileInMain-tag=" + if (at > 0) txt.substring(maxOf(0, at - 70), minOf(txt.length, at + 40)).replace("\n", " ") else "not-found")
+            }
+        } catch (t: Throwable) { log.appendLine("webRunning=ERR " + t.message) }
         flushLog()
     }
 
@@ -134,9 +149,21 @@ class EmulatorReadTest {
             device.findObject(By.textContains("قراءة المنطقة")) != null ||
             device.findObject(By.textContains("إلغاء")) != null
 
+    /* ٣١/١٢: الديتيكشن كان على id/نص — بقى على الباكدج نفسه، وهو اللي بيقول "المنتقي فتح". */
     private fun pickerOpen(): Boolean =
-        device.findObject(By.res("com.google.android.documentsui:id/dir_list")) != null ||
+        device.findObject(By.pkg("com.google.android.documentsui")) != null ||
+            device.findObject(By.res("com.google.android.documentsui:id/dir_list")) != null ||
             device.findObject(By.textContains("RECENT IMAGES")) != null
+
+    /** The picker can take a second or two on a cold emulator: wait for it, do not guess. */
+    private fun waitPicker(ms: Long): Boolean {
+        val deadline = System.currentTimeMillis() + ms
+        while (System.currentTimeMillis() < deadline) {
+            if (pickerOpen()) return true
+            sleep(500)
+        }
+        return false
+    }
 
     /** Tap the centre of a node's bounds. */
     private fun tapNode(node: android.graphics.Rect?): Boolean {
@@ -220,8 +247,13 @@ class EmulatorReadTest {
     private fun readOne(fileName: String, label: String) {
         val tag = fileName.substringBefore('.')
         step("$tag-01-launch") { launch() }
-        step("$tag-02-open-photos") { tapLabel("من الصور"); sleep(3000) }
-        step("$tag-03-picker") { log.appendLine("picker open: " + pickerOpen()) }
+        step("$tag-02-open-photos") {
+            tapLabel("من الصور")
+            val opened = waitPicker(20_000)
+            log.appendLine("picker open: " + opened + " (waited up to 20s)")
+            if (!opened) log.appendLine("PICKER-DID-NOT-OPEN — لقطة ودَمب في نفس اللحظة")
+        }
+        step("$tag-03-picker") { log.appendLine("picker still open: " + pickerOpen()) }
         step("$tag-04-pick") {
             val ok = pickFile(fileName)
             log.appendLine("picked: $ok")

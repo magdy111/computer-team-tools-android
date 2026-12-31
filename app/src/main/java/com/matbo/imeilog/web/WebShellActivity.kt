@@ -234,20 +234,33 @@ class WebShellActivity : ComponentActivity() {
                 fileCallback = callback
                 // `<input type="file" capture>` means "take a photo now", so the camera app opens;
                 // without capture it is the ordinary picker, gallery included.
+                val mimes = runCatching { params.acceptTypes.joinToString(",") }.getOrDefault("")
                 if (params.isCaptureEnabled) {
                     if (ContextCompat.checkSelfPermission(this@WebShellActivity, Manifest.permission.CAMERA) !=
                         PackageManager.PERMISSION_GRANTED
                     ) {
                         pendingCapture = true
                         cameraPermission.launch(Manifest.permission.CAMERA)
+                        EventLog.add(this, "file_chooser", "camera", "capture=1 | ask-permission | " + mimes)
                         return true
                     }
-                    return runCatching { openCamera() }.getOrDefault(false)
+                    val ok = runCatching { openCamera() }.getOrElse { e ->
+                        EventLog.add(this, "file_chooser", "camera", "capture=1 | throw:" + (e.message ?: e.javaClass.simpleName))
+                        false
+                    }
+                    EventLog.add(this, "file_chooser", "camera", "capture=1 | " + (if (ok) "ok" else "fail") + " | " + mimes)
+                    return ok
                 }
+                /* The picker either opens or it does not — and "does not" was silent before this line. */
                 return runCatching {
                     filePicker.launch(params.createIntent())
                     true
-                }.getOrDefault(false)
+                }.getOrElse { e ->
+                    EventLog.add(this, "file_chooser", "picker", "capture=0 | throw:" + (e.message ?: e.javaClass.simpleName) + " | " + mimes)
+                    false
+                }.also { ok ->
+                    EventLog.add(this, "file_chooser", "picker", "capture=0 | " + (if (ok) "launched" else "not-launched") + " | " + mimes)
+                }
             }
         }
         Notifications.ensureChannel(this)
