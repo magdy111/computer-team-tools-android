@@ -1,13 +1,13 @@
 EXECUTING: /usr/local/lib/android/sdk/build-tools/35.0.0/aapt dump badging /home/runner/work/computer-team-tools-android/computer-team-tools-android/app/build/outputs/apk/debug/app-debug.apk
 CURRENT_WORKING_DIRECTORY: /home/runner/work/computer-team-tools-android/computer-team-tools-android
-START_TIME: 2026-12-31 08:09:11.342
-START_TIME-NANOS: 2026-12-31 08:09:11.342916821
+START_TIME: 2026-12-31 09:08:58.021
+START_TIME-NANOS: 2026-12-31 09:08:58.021095082
 ENVIRONMENT:
 
 *****************************************
 STDOUT/STDERR BELOW
 ===================
-package: name='com.matbo.imeilog.debug' versionCode='63' versionName='1.7.32' platformBuildVersionName='15' platformBuildVersionCode='35' compileSdkVersion='35' compileSdkVersionCodename='15'
+package: name='com.matbo.imeilog.debug' versionCode='87' versionName='1.7.56' platformBuildVersionName='15' platformBuildVersionCode='35' compileSdkVersion='35' compileSdkVersionCodename='15'
 sdkVersion:'24'
 targetSdkVersion:'35'
 uses-permission: name='android.permission.CAMERA'
@@ -38,12 +38,13 @@ feature-group: label=''
   uses-implied-feature: name='android.hardware.faketouch' reason='default feature for all apps'
 main
 other-activities
+other-receivers
 supports-screens: 'small' 'normal' 'large' 'xlarge'
 supports-any-density: 'true'
 locales: '--_--' 'ar'
 densities: '120' '160' '240' '320' '480' '640' '65534'
 ===================
-END_TIME: 2026-12-31 08:09:11.401
-END_TIME-NANOS: 2026-12-31 08:09:11.401164599
-DURATION: 58ms
+END_TIME: 2026-12-31 09:08:58.403
+END_TIME-NANOS: 2026-12-31 09:08:58.403728472
+DURATION: 382ms
 EXIT CODE: 0
