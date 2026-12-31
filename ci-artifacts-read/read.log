@@ -1,63 +1,109 @@
 setup-start
-run-ts=1798451141988
+run-ts=1798703656705
 pkg=com.matbo.imeilog.debug size=Physical size: 320x640
 Override size: 640x1280
-pictures=total 836
--rw------- 1 u0_a161 u0_a161 641999 2026-12-28 09:41 a37.jpg
--rw------- 1 u0_a161 u0_a161 201111 2026-12-28 09:41 s948.jpg
-=== s948-01-launch
+pictures=total 3556
+-rw------- 1 u0_a159 u0_a159 641999 2026-12-31 07:50 a37.jpg
+-rw------- 1 u0_a159 u0_a159 926505 2026-12-31 07:50 box-003-f883ab27.jpg
+-rw------- 1 u0_a159 u0_a159 886323 2026-12-31 07:50 box-004-8d8d3909.jpg
+-rw------- 1 u0_a159 u0_a159 954073 2026-12-31 07:50 box-023-feefae6e.jpg
+-rw------- 1 u0_a159 u0_a159 201111 2026-12-31 07:50 s948.jpg
+=== box-003-f883ab27-01-launch
 ok
-=== s948-02-open-photos
-tap exact 'من الصور'
+=== box-003-f883ab27-02-open-photos
+tap MISSED من الصور
 ok
-=== s948-03-picker
-picker open: true
+=== box-003-f883ab27-03-picker
+picker open: false
 ok
-=== s948-04-pick
-picker: switching to list view
-picker: tapping row s948.jpg
+=== box-003-f883ab27-04-pick
+picker: no row with text box-003-f883ab27.jpg
 picked: false
-PICK FAILED for s948.jpg
+PICK FAILED for box-003-f883ab27.jpg
 ok
-=== s948-05-crop
+=== box-003-f883ab27-05-crop
 on crop screen: false
 ok
-=== s948-06-read-whole
+=== box-003-f883ab27-06-read-whole
 tap MISSED قراءة الصورة كاملة | Read the whole photo
 read-whole button not found
+FIELDS-FIRST-MS: -1
+FIELDS-STABLE-MS: 120189
+FIELDS: 
 ok
-=== s948-07-reading
-LABEL: Samsung SM-S948B/DS (IMG_9961)
-TEXT: 
+=== box-003-f883ab27-07-reading
+LABEL: box-003 | iPhone 17 Pro Max Silver | 256GB
+FIELDS2: 
+TEXT: لازم تحدّث التطبيق | النسخة اللي عندك (1.7.32) أقدم من الحد الأدنى المسموح (1.7.55). | نسخة تجريبية — مش إصدار عادي. الترقية لريليز بقرار من المجدي لما الحاجز يتقفل بالدليل.
+الحزمة جواها الباك اللايف v10.667 (build 23078d758f3829141497324de424bfd1edabfa5f، cache imei-log-v750) — والحارس `verifyWebPack` بيم | حجم التحديث: 9.4 م.ب | حدّث دلوقتي | افتح لينك التنزيل في المتصفح | 
 ok
-=== s948-08-result
-TEXT2: 
+=== box-003-f883ab27-08-result
+FIELDS3: 
+SHELL-EVENTS: 
 ok
-=== a37-01-launch
+=== box-004-8d8d3909-01-launch
 ok
-=== a37-02-open-photos
-tap exact 'من الصور'
+=== box-004-8d8d3909-02-open-photos
+tap MISSED من الصور
 ok
-=== a37-03-picker
-picker open: true
+=== box-004-8d8d3909-03-picker
+picker open: false
 ok
-=== a37-04-pick
-picker: switching to list view
-picker: tapping row a37.jpg
+=== box-004-8d8d3909-04-pick
+picker: no row with text box-004-8d8d3909.jpg
 picked: false
-PICK FAILED for a37.jpg
+PICK FAILED for box-004-8d8d3909.jpg
 ok
-=== a37-05-crop
+=== box-004-8d8d3909-05-crop
 on crop screen: false
 ok
-=== a37-06-read-whole
+=== box-004-8d8d3909-06-read-whole
 tap MISSED قراءة الصورة كاملة | Read the whole photo
 read-whole button not found
+FIELDS-FIRST-MS: -1
+FIELDS-STABLE-MS: 120173
+FIELDS: 
 ok
-=== a37-07-reading
-LABEL: Samsung SM-A376B/DS (IMG_9781)
-TEXT: 
+=== box-004-8d8d3909-07-reading
+LABEL: box-004 | iPhone 15 Black | 256GB
+FIELDS2: 
+TEXT: لازم تحدّث التطبيق | النسخة اللي عندك (1.7.32) أقدم من الحد الأدنى المسموح (1.7.55). | نسخة تجريبية — مش إصدار عادي. الترقية لريليز بقرار من المجدي لما الحاجز يتقفل بالدليل.
+الحزمة جواها الباك اللايف v10.667 (build 23078d758f3829141497324de424bfd1edabfa5f، cache imei-log-v750) — والحارس `verifyWebPack` بيم | حجم التحديث: 9.4 م.ب | حدّث دلوقتي | افتح لينك التنزيل في المتصفح | 
 ok
-=== a37-08-result
-TEXT2: 
+=== box-004-8d8d3909-08-result
+FIELDS3: 
+SHELL-EVENTS: 
+ok
+=== box-023-feefae6e-01-launch
+ok
+=== box-023-feefae6e-02-open-photos
+tap MISSED من الصور
+ok
+=== box-023-feefae6e-03-picker
+picker open: false
+ok
+=== box-023-feefae6e-04-pick
+picker: no row with text box-023-feefae6e.jpg
+picked: false
+PICK FAILED for box-023-feefae6e.jpg
+ok
+=== box-023-feefae6e-05-crop
+on crop screen: false
+ok
+=== box-023-feefae6e-06-read-whole
+tap MISSED قراءة الصورة كاملة | Read the whole photo
+read-whole button not found
+FIELDS-FIRST-MS: -1
+FIELDS-STABLE-MS: 120178
+FIELDS: 
+ok
+=== box-023-feefae6e-07-reading
+LABEL: box-023 | X6886 CORAL TIDES | مفيش بادج على الملصق
+FIELDS2: 
+TEXT: لازم تحدّث التطبيق | النسخة اللي عندك (1.7.32) أقدم من الحد الأدنى المسموح (1.7.55). | نسخة تجريبية — مش إصدار عادي. الترقية لريليز بقرار من المجدي لما الحاجز يتقفل بالدليل.
+الحزمة جواها الباك اللايف v10.667 (build 23078d758f3829141497324de424bfd1edabfa5f، cache imei-log-v750) — والحارس `verifyWebPack` بيم | حجم التحديث: 9.4 م.ب | حدّث دلوقتي | افتح لينك التنزيل في المتصفح | 
+ok
+=== box-023-feefae6e-08-result
+FIELDS3: 
+SHELL-EVENTS: 
 ok

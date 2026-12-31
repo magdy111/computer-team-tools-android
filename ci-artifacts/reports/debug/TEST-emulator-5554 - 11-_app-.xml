@@ -1,10 +1,10 @@
 <?xml version='1.0' encoding='UTF-8' ?>
-<testsuite name="com.matbo.imeilog.EmulatorFlowTest" tests="2" failures="0" errors="0" skipped="0" time="345.677" timestamp="2026-12-28T09:49:32" hostname="localhost">
+<testsuite name="com.matbo.imeilog.EmulatorFlowTest" tests="2" failures="0" errors="0" skipped="0" time="482.883" timestamp="2026-12-31T08:00:48" hostname="localhost">
   <properties>
     <property name="device" value="emulator-5554 - 11" />
     <property name="flavor" value="" />
     <property name="project" value=":app" />
   </properties>
-  <testcase name="walkthrough" classname="com.matbo.imeilog.EmulatorFlowTest" time="114.891" />
-  <testcase name="readPhotos" classname="com.matbo.imeilog.EmulatorReadTest" time="229.819" />
+  <testcase name="walkthrough" classname="com.matbo.imeilog.EmulatorFlowTest" time="91.201" />
+  <testcase name="readPhotos" classname="com.matbo.imeilog.EmulatorReadTest" time="390.523" />
 </testsuite>
