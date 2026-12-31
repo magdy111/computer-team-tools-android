@@ -22,6 +22,7 @@ object WebPack {
     private const val KEY_DIR = "dir"
     private const val ROOT = "web"
     private const val KEY_FILES = "files"
+    private const val KEY_BUILD = "build"
 
     private const val HOST = "https://appassets.androidplatform.net/"
 
@@ -31,6 +32,25 @@ object WebPack {
     }.map { text ->
         Regex("\"version\"\\s*:\\s*\"([^\"]+)\"").find(text)?.groupValues?.get(1).orEmpty()
     }.getOrDefault("")
+
+    /**
+     * The build inside the pack, not just its version. Two builds can carry the same version number -
+     * that is exactly what happened with v10.656 (7ebdcde bundled, c6eb425e served) - so the version
+     * alone cannot tell a phone whether it is current.
+     */
+    fun bundledBuild(context: Context): String = runCatching {
+        context.assets.open("$ROOT/app-version.json").bufferedReader().use { it.readText() }
+    }.map { text ->
+        Regex("\"build\"\\s*:\\s*\"([^\"]+)\"").find(text)?.groupValues?.get(1).orEmpty()
+    }.getOrDefault("")
+
+    fun currentBuild(context: Context): String =
+        if (installedDir(context) != null) {
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_BUILD, null)
+                ?.takeIf { it.isNotBlank() } ?: bundledBuild(context)
+        } else {
+            bundledBuild(context)
+        }
 
     fun currentVersion(context: Context): String =
         if (installedDir(context) != null) {
@@ -94,7 +114,7 @@ object WebPack {
      * Unpacks a downloaded zip next to the current pack, verifies it, and only then switches to it.
      * A zip that is missing files, truncated, or unreadable leaves the shell exactly where it was.
      */
-    fun install(context: Context, zip: File, version: String, allowed: Set<String>? = null): Boolean {
+    fun install(context: Context, zip: File, version: String, allowed: Set<String>? = null, build: String = ""): Boolean {
         val root = File(context.filesDir, "web").apply { mkdirs() }
         val staging = File(root, "incoming")
         staging.deleteRecursively()
@@ -128,7 +148,7 @@ object WebPack {
         val previous = prefs.getString(KEY_DIR, null)
         val listed = (allowed ?: bundledFiles(context)).joinToString("\n")
         prefs.edit().putString(KEY_DIR, target.absolutePath).putString(KEY_VERSION, version)
-            .putString(KEY_FILES, listed).apply()
+            .putString(KEY_BUILD, build).putString(KEY_FILES, listed).apply()
         if (previous != null && previous != target.absolutePath) runCatching { File(previous).deleteRecursively() }
         root.listFiles()?.filter { it.name.startsWith("pack-") }
             ?.sortedByDescending { it.lastModified() }?.drop(1)?.forEach { runCatching { it.deleteRecursively() } }
@@ -136,7 +156,7 @@ object WebPack {
     }
 
     /** Switches to a directory that is already unpacked and verified (the differential path). */
-    fun installFromDir(context: Context, dir: File, version: String, allowed: Set<String>? = null): Boolean {
+    fun installFromDir(context: Context, dir: File, version: String, allowed: Set<String>? = null, build: String = ""): Boolean {
         if (!verify(context, dir, allowed)) return false
         pruneOrphans(dir, allowed)
         val root = File(context.filesDir, "web").apply { mkdirs() }
@@ -147,7 +167,7 @@ object WebPack {
         val previous = prefs.getString(KEY_DIR, null)
         val listed = (allowed ?: bundledFiles(context)).joinToString("\n")
         prefs.edit().putString(KEY_DIR, target.absolutePath).putString(KEY_VERSION, version)
-            .putString(KEY_FILES, listed).apply()
+            .putString(KEY_BUILD, build).putString(KEY_FILES, listed).apply()
         if (previous != null && previous != target.absolutePath) runCatching { File(previous).deleteRecursively() }
         root.listFiles()?.filter { it.name.startsWith("pack-") }
             ?.sortedByDescending { it.lastModified() }?.drop(1)?.forEach { runCatching { it.deleteRecursively() } }
@@ -241,6 +261,10 @@ object WebPack {
         .addPathHandler("/", WebViewAssetLoader.PathHandler { path ->
             val clean = path.trimStart('/')
             if (clean.isEmpty()) return@PathHandler null
+            // `version.json` is the shell's manifest, not a web file. The pack carries a copy from
+            // the day it was built, and a page that read that copy would see an Android version
+            // months old while the gate used the live one. Both must answer from the same text.
+            if (clean == "version.json") return@PathHandler manifestResponse(context)
             val pack = installedDir(context)
             if (pack != null) {
                 val file = File(pack, clean)
@@ -254,8 +278,26 @@ object WebPack {
         })
         .build()
 
-    /** The page always sits at the same address, exactly like the site: no path games. */
-    fun startUrl(context: Context): String = HOST + "index.html"
+    /** The gate's manifest, served to the page; 404 until the phone has seen one. */
+    private fun manifestResponse(context: Context): WebResourceResponse {
+        val noStore = mapOf("Cache-Control" to "no-store")
+        val text = UpdateGate.cachedManifestText(context)
+            ?: return WebResourceResponse(
+                "application/json", "utf-8", 404, "no manifest yet", noStore,
+                java.io.ByteArrayInputStream(ByteArray(0))
+            )
+        return WebResourceResponse(
+            "application/json", "utf-8", 200, "OK", noStore, text.byteInputStream()
+        )
+    }
+
+    /**
+     * The page sits at the same address, but the query carries the version of the pack that is
+     * actually installed. That single change makes the WebView's HTTP cache miss whenever the
+     * web has been updated, instead of answering from a copy of the old build.
+     */
+    fun startUrl(context: Context): String =
+        HOST + "index.html?v=" + android.net.Uri.encode(currentVersion(context))
 
     fun isInternal(url: Uri?): Boolean = url?.host == "appassets.androidplatform.net"
 }

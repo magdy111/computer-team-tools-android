@@ -26,6 +26,20 @@ object ReportFallback {
     /** Minutes to wait before the next attempt; after the last one it repeats every 30 minutes. */
     private val BACKOFF_MINUTES = longArrayOf(1, 2, 5, 15, 30)
 
+    /** What the server said: the code, and how long it wants us to wait when it says 429. */
+    data class Sent(val code: Int, val retryAfterSec: Int) {
+        val ok: Boolean get() = code in 200..299
+        val tooMany: Boolean get() = code == 429
+        val networkError: Boolean get() = code < 0
+    }
+
+    /**
+     * The HTTP layer, replaceable so the 429 path can be proved in a unit test instead of trusted.
+     * Production leaves it null and the real connection runs.
+     */
+    @JvmStatic
+    var sender: ((Context, String, String, String) -> Sent)? = null
+
     private class Item(
         val file: File,
         val reason: String,
@@ -87,15 +101,28 @@ object ReportFallback {
         for (item in items) {
             if (!force && item.nextAt > now) continue
             EventLog.add(context, "report_try", "log", "fallback | attempt=" + (item.attempts + 1) + " | " + item.reason)
-            val ok = post(context, url, item.reason, item.text)
-            if (ok) {
+            val sent = post(context, url, item.reason, item.text)
+            if (sent.ok) {
                 item.file.delete()
                 EventLog.add(context, "report_ok", "log", "fallback | " + item.reason)
             } else {
                 val attempt = item.attempts + 1
-                val wait = BACKOFF_MINUTES.getOrElse(attempt - 1) { BACKOFF_MINUTES.last() }
-                write(item.file, item.reason, item.text, attempt, now + wait * 60_000L)
-                EventLog.add(context, "report_failed", "log", "fallback | attempt=" + attempt + " | next in " + wait + "min")
+                // The server's own wait wins when it gives one; the ladder is only for silence.
+                val waitMs = if (sent.tooMany && sent.retryAfterSec > 0) {
+                    sent.retryAfterSec * 1000L
+                } else {
+                    BACKOFF_MINUTES.getOrElse(attempt - 1) { BACKOFF_MINUTES.last() } * 60_000L
+                }
+                write(item.file, item.reason, item.text, attempt, now + waitMs)
+                if (sent.tooMany) {
+                    EventLog.add(context, "report_429", "log",
+                        "fallback | status=429 attempts=" + attempt + " retryAfter=" + sent.retryAfterSec +
+                            " nextAt=" + (now + waitMs) + " | kept")
+                } else {
+                    EventLog.add(context, "report_failed", "log",
+                        "fallback | status=" + (if (sent.networkError) "network_error" else sent.code.toString()) +
+                            " attempts=" + attempt + " nextAt=" + (now + waitMs))
+                }
             }
         }
         EventLog.add(context, "report_queued", "log", pendingCount(context).toString())
@@ -104,9 +131,16 @@ object ReportFallback {
     /** Sends one report now: the stand-by endpoint first, the queue if that does not work. */
     fun sendNow(context: Context, reason: String, text: String): Boolean {
         val url = fallbackUrl(context)
-        if (url.isNotBlank() && post(context, url, reason, text)) return true
+        if (url.isNotBlank() && post(context, url, reason, text).ok) return true
         enqueue(context, reason, text)
         return false
+    }
+
+    /** Keeps a report and comes back after the wait the server itself asked for. */
+    fun enqueueAfter(context: Context, reason: String, text: String, delayMs: Long) {
+        enqueue(context, reason, text)
+        val file = queueDir(context).listFiles()?.maxByOrNull { it.lastModified() } ?: return
+        write(file, reason, text, 1, System.currentTimeMillis() + delayMs)
     }
 
     fun pendingCount(context: Context): Int = queueDir(context).listFiles()?.size ?: 0
@@ -164,7 +198,12 @@ object ReportFallback {
         return made
     }
 
-    private fun post(context: Context, url: String, reason: String, text: String): Boolean = runCatching {
+    private fun post(context: Context, url: String, reason: String, text: String): Sent {
+        sender?.let { return it(context, url, reason, text) }
+        return realPost(context, url, reason, text)
+    }
+
+    private fun realPost(context: Context, url: String, reason: String, text: String): Sent = runCatching {
         val payload = JSONObject().apply {
             put("deviceId", deviceId(context))
             put("reportId", java.util.UUID.randomUUID().toString())
@@ -186,8 +225,16 @@ object ReportFallback {
         connection.setFixedLengthStreamingMode(payload.size)
         connection.outputStream.use { it.write(payload) }
         val code = connection.responseCode
+        val body = runCatching {
+            (if (code in 200..299) connection.inputStream else connection.errorStream)
+                ?.bufferedReader()?.use { it.readText() }.orEmpty()
+        }.getOrDefault("")
         runCatching { connection.inputStream.close() }
         connection.disconnect()
-        code in 200..299
-    }.getOrDefault(false)
+        val retryAfter = runCatching { JSONObject(body).optInt("retryAfter", 0) }.getOrDefault(0)
+            .takeIf { it > 0 }
+            ?: runCatching { connection.headerFields["Retry-After"]?.firstOrNull()?.trim()?.toInt() }.getOrNull()
+            ?: 0
+        Sent(code, retryAfter)
+    }.getOrElse { Sent(-1, 0) }
 }

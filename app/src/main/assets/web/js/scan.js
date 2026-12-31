@@ -18,6 +18,10 @@
   let detector = null;
   let reader = null;
   let torchOn = false;
+  /* v10.261: الفلاش المطلوب من المستخدم — أي applyConstraints بيصفّره على iOS/الأغلفة، فبنرجّعه */
+  let torchWanted = false;
+  /* v10.287: الفلاش مايتشغّلش إلا بضغطة المستخدم في الجلسة الحالية */
+  let torchUser = false;
   let torchSupported = false;
   let frameNo = 0;
 
@@ -357,55 +361,249 @@
   }
   function focusReset() { focusLock = { x: -1, y: -1, at: 0 }; }
 
+  /* v10.207: تنوّع الأجهزة — دقة تدريجية (١٠٨٠p ← ٧٢٠p ← ٤٨٠p) واختيار الكاميرا الخلفية الرئيسية */
+  let mirrored = false;            /* الكاميرا الأمامية = صورة معكوسة */
+  let perfMs = 0;                  /* متوسط زمن فك الفريم — بيحدد عدد لقطات البيرست */
+  /* المعاينة بتبدأ ٧٢٠p (أثبت حاجة على كل الأجهزة)، وأعلى دقة بتتاخد في اللقطة من ImageCapture.
+     لو ٧٢٠p فشل ننزل، ولو كله فشل نجرّب ١٠٨٠p كآخر محاولة. */
+  /* v10.209: أندرويد (وWebView) أبطأ في الفريمات — مهلة أطول وسلم دقة أخف */
+  const IS_ANDROID = (function () { try { return /Android/i.test(navigator.userAgent || ''); } catch (e) { return false; } })();
+  const IS_WEBVIEW = (function () { try { return /;\s*wv\)/i.test(navigator.userAgent || ''); } catch (e) { return false; } })();
+  const RES_LADDER = IS_ANDROID
+    ? [{ width: { ideal: 1280 }, height: { ideal: 720 } },
+       { width: { ideal: 1920 }, height: { ideal: 1080 } },
+       { width: { ideal: 640 }, height: { ideal: 480 } }]
+    : [{ width: { ideal: 1920 }, height: { ideal: 1080 } },
+       { width: { ideal: 1280 }, height: { ideal: 720 } },
+       { width: { ideal: 640 }, height: { ideal: 480 } }];
+  const WIDE_RE = /ultra.?wide|ultrawide|macro|tele|telephoto|depth|aux|0\.5x|ماكرو|وايد/i;
+
+  /* v10.387: تبديل بين كاميرات الخلف — بس لما يبقى فيه اتنين خلف شغالين فعلًا (طلب مجدي) */
+  let rearUsable = [];
+  let rearProbeStarted = false;
+
+  function isFrontLabel(l) { return /front|user|أمامي|facetime/i.test(l || ''); }
+  function isRearLabel(l) { return /back|rear|environment|خلفي/i.test(l || ''); }
+
+  /* بيفتح الكاميرا فعليًا ويشوف بتبعت فريمات، وبعدين يقفلها على طول */
+  async function probeOne(deviceId, ms) {
+    const md = navigator.mediaDevices;
+    if (!md || !deviceId) return false;
+    let timer = 0;
+    let done = false;
+    const guard = new Promise((res) => { timer = setTimeout(() => { if (!done) { done = true; res(null); } }, ms || 2200); });
+    const open = (async () => {
+      try {
+        const s = await md.getUserMedia({ audio: false, video: { deviceId: { exact: deviceId }, width: { ideal: 1280 } } });
+        return s;
+      } catch (e) { return null; }
+    })();
+    const s = await Promise.race([open, guard]);
+    if (timer) clearTimeout(timer);
+    if (!s) {
+      open.then((x) => { if (x) x.getTracks().forEach((tr) => { try { tr.stop(); } catch (e) {} }); }).catch(() => {});
+      return false;
+    }
+    let ok = false;
+    try {
+      const tr = s.getVideoTracks()[0];
+      const st = (tr && tr.getSettings) ? tr.getSettings() : {};
+      ok = !!(tr && tr.readyState === 'live' && (st.width || 0) >= 320 && (st.height || 0) >= 240);
+    } catch (e) { ok = false; }
+    s.getTracks().forEach((tr) => { try { tr.stop(); } catch (e) {} });
+    return ok;
+  }
+
+  async function probeRearCameras() {
+    if (rearProbeStarted) return rearUsable.length;
+    rearProbeStarted = true;
+    try {
+      const md = navigator.mediaDevices;
+      if (!md || !md.enumerateDevices) return 0;
+      const devs = (await md.enumerateDevices()).filter((d) => d.kind === 'videoinput');
+      const tr0 = stream && stream.getVideoTracks()[0];
+      const st0 = (tr0 && tr0.getSettings) ? tr0.getSettings() : {};
+      const curId = st0.deviceId || '';
+      let cands = devs.filter((d) => !isFrontLabel(d.label || ''));
+      const named = cands.filter((d) => isRearLabel(d.label || ''));
+      if (named.length) cands = named;
+      if (curId && !cands.some((d) => d.deviceId === curId)) {
+        const c = devs.find((d) => d.deviceId === curId);
+        if (c) cands.unshift(c);
+      }
+      cands = cands.slice(0, 6);
+      const ok = [];
+      for (let i = 0; i < cands.length; i++) {
+        if (!active) break;
+        const live = await probeOne(cands[i].deviceId);
+        if (live) ok.push(cands[i].deviceId);
+      }
+      rearUsable = ok;
+      debug.rear = ok.length;
+      try { document.dispatchEvent(new CustomEvent('dl:rearlenses', { detail: { count: ok.length } })); } catch (e) {}
+    } catch (e) { debug.rear = -1; }
+    return rearUsable.length;
+  }
+
+  async function switchRearCamera() {
+    if (!active || !videoEl || rearUsable.length < 2) return false;
+    const tr0 = stream && stream.getVideoTracks()[0];
+    const st0 = (tr0 && tr0.getSettings) ? tr0.getSettings() : {};
+    let idx = rearUsable.indexOf(st0.deviceId);
+    if (idx < 0) idx = 0;
+    for (let n = 1; n < rearUsable.length; n++) {
+      const nextId = rearUsable[(idx + n) % rearUsable.length];
+      let s2 = null;
+      try { s2 = await openWith({ deviceId: { exact: nextId } }); } catch (e) { s2 = null; }
+      if (!s2) continue;
+      const old = stream;
+      stream = s2;
+      try { videoEl.srcObject = s2; await videoEl.play(); } catch (e) {}
+      try { imageCapture = window.ImageCapture ? new window.ImageCapture(s2.getVideoTracks()[0]) : null; } catch (e) { imageCapture = null; }
+      if (old) old.getTracks().forEach((x) => { try { x.stop(); } catch (e) {} });
+      try { tuneTrack(s2.getVideoTracks()[0]); } catch (e) {}
+      try {
+        const st2 = (s2.getVideoTracks()[0].getSettings) ? s2.getVideoTracks()[0].getSettings() : {};
+        debug.res = { w: st2.width || 0, h: st2.height || 0 };
+        debug.rearIdx = (idx + n) % rearUsable.length;
+        debug.track = s2.getVideoTracks()[0].label || '';
+      } catch (e) {}
+      try { await reapplyTorch('lens'); } catch (e) {}
+      return true;
+    }
+    return false;
+  }
+
+  /* v10.207: نتأكد إن الستريم بيبعت فريمات فعلًا (بعض الأجهزة بترفض الدقة العالية وتفضل سودة) */
+  function streamAlive(s, ms) {
+    return new Promise((resolve) => {
+      let done = false;
+      const v = document.createElement('video');
+      v.muted = true; v.playsInline = true; v.setAttribute('playsinline', '');
+      const fin = (val) => { if (done) return; done = true; try { v.pause(); v.srcObject = null; } catch (e) {} resolve(val); };
+      try { v.srcObject = s; } catch (e) { return fin(null); }
+      const to = setTimeout(() => fin(null), ms || 1100);
+      const check = () => {
+        if (done) return;
+        if (v.videoWidth > 0 && v.videoHeight > 0) { clearTimeout(to); fin({ w: v.videoWidth, h: v.videoHeight }); return; }
+        setTimeout(check, 80);
+      };
+      try { v.play().catch(() => {}); } catch (e) {}
+      check();
+    });
+  }
+
+  async function openWith(extra) {
+    const md = navigator.mediaDevices;
+    let lastErr = null;
+    for (let i = 0; i < RES_LADDER.length; i++) {
+      const v = Object.assign({ frameRate: { ideal: 15, max: 20 } }, RES_LADDER[i], extra || {});
+      try {
+        const s = await md.getUserMedia({ audio: false, video: v });
+        const tr = s.getVideoTracks()[0];
+        const st = (tr && tr.getSettings) ? tr.getSettings() : {};
+        /* v10.207: مش كفاية إن الجهاز «يقبل» الدقة — لازم فعلاً يبعت فريمات */
+        /* الدقة العالية بس هي اللي محتاجة تحقق (بتقبل وترجع سودة) — ٧٢٠p و٤٨٠p بناخدهم على طول */
+        const high = (st.width || 0) >= 1600;
+        /* v10.210: على أندرويد منعملش تحقق إضافي (بيأخّر البدء) — بناخد الدقة اللي رجعت فعلًا */
+        const check = high && !IS_ANDROID;
+        const live = (st.width && st.height && st.width >= 320) ? (check ? await streamAlive(s, 700) : { w: st.width, h: st.height }) : null;
+        if (live) { debug.res = { w: live.w, h: live.h, step: i, req: st.width + 'x' + st.height, checked: high }; return s; }
+        s.getTracks().forEach(t => { try { t.stop(); } catch (e) {} });
+      } catch (e) { lastErr = e; }
+    }
+    if (lastErr) throw lastErr;
+    return null;
+  }
+
   async function openStream() {
     const md = navigator.mediaDevices;
-    /* v10.153: معاينة خفيفة — 720p بـ15 إطار/ثانية كفاية للمعاينة، واللقطة بتاخد أعلى دقة متاحة من ImageCapture */
-    const base = { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 15, max: 20 } };
-    const tries = [
-      { audio: false, video: Object.assign({ facingMode: { exact: 'environment' } }, base) },
-      { audio: false, video: Object.assign({ facingMode: 'environment' }, base) },
-      { audio: false, video: base }
-    ];
-    let s = null, lastErr = null;
-    for (let i = 0; i < tries.length; i++) {
-      try { s = await md.getUserMedia(tries[i]); break; } catch (e) { lastErr = e; }
-    }
-    if (!s) throw lastErr || new Error('camera-failed');
+    let s = null;
+    try { s = await openWith({ facingMode: { exact: 'environment' } }); } catch (e) { s = null; }
+    if (!s) { try { s = await openWith({ facingMode: 'environment' }); } catch (e) { s = null; } }
+    if (!s) s = await openWith({});   /* آخر حل: أي كاميرا — والانعكاس بيتعالج لو طلعت أمامية */
+    if (!s) throw new Error('camera-failed');
 
+    /* الكاميرا الخلفية الرئيسية: نستثني الوايد/الماكرو، ولو فيه أكتر من واحدة نجربهم ونختار الأعلى دقة */
     try {
       const devs = (await md.enumerateDevices()).filter(d => d.kind === 'videoinput');
-      const track = s.getVideoTracks()[0];
-      const st = track.getSettings ? track.getSettings() : {};
-      const cur = devs.find(d => d.deviceId === st.deviceId);
-      const curLabel = (cur && cur.label) || track.label || '';
+      const track0 = s.getVideoTracks()[0];
+      const st0 = track0.getSettings ? track0.getSettings() : {};
+      const cur = devs.find(d => d.deviceId === st0.deviceId);
+      const curLabel = (cur && cur.label) || track0.label || '';
+      debug.track = curLabel || st0.deviceId || '';
+      const backs = devs.filter(d => /back|rear|environment|خلفي/i.test(d.label || '') && !WIDE_RE.test(d.label || ''));
       const isBack = /back|rear|environment|خلفي/i.test(curLabel);
-      const back = devs.find(d => /back|rear|environment|خلفي/i.test(d.label || ''));
-      debug.track = curLabel || st.deviceId || '';
-      if (!isBack && back && back.deviceId !== st.deviceId) {
-        const s2 = await md.getUserMedia({ audio: false, video: Object.assign({ deviceId: { exact: back.deviceId } }, base) });
-        s.getTracks().forEach(t => { try { t.stop(); } catch (e) {} });
-        s = s2;
-        debug.track = back.label || back.deviceId;
+      const cands = (backs.length ? backs : devs.filter(d => /back|rear|environment|خلفي/i.test(d.label || ''))).slice(0, 3);
+      if (!isBack || (cands.length && !cands.some(d => d.deviceId === st0.deviceId))) {
+        let best = null, bestPx = 0, bestLabel = '';
+        for (let i = 0; i < cands.length; i++) {
+          let s2 = null;
+          try { s2 = await openWith({ deviceId: { exact: cands[i].deviceId } }); } catch (e) { s2 = null; }
+          if (!s2) continue;
+          const st2 = s2.getVideoTracks()[0].getSettings ? s2.getVideoTracks()[0].getSettings() : {};
+          const px = (st2.width || 0) * (st2.height || 0);
+          if (px > bestPx) {
+            if (best) best.getTracks().forEach(t => { try { t.stop(); } catch (e) {} });
+            best = s2; bestPx = px; bestLabel = cands[i].label || cands[i].deviceId;
+          } else { s2.getTracks().forEach(t => { try { t.stop(); } catch (e) {} }); }
+        }
+        if (best) {
+          s.getTracks().forEach(t => { try { t.stop(); } catch (e) {} });
+          s = best;
+          debug.track = bestLabel;
+        }
       }
+      const tr = s.getVideoTracks()[0];
+      const st = tr.getSettings ? tr.getSettings() : {};
+      mirrored = (st.facingMode === 'user') || /front|user|أمامي/i.test((tr.label || '') + ' ' + debug.track);
+      debug.mirrored = mirrored;
+      debug.res = { w: st.width || 0, h: st.height || 0 };
     } catch (e) {}
 
     tuneTrack(s.getVideoTracks()[0]);
     return s;
   }
 
+  /* v10.207: لو الكاميرا الأمامية — نقلب اللقطة قبل القراءة */
+  function flipCanvas(c) {
+    try {
+      const cv = document.createElement('canvas');
+      cv.width = c.width; cv.height = c.height;
+      const cx = cv.getContext('2d');
+      cx.translate(cv.width, 0); cx.scale(-1, 1);
+      cx.drawImage(c, 0, 0);
+      return cv;
+    } catch (e) { return c; }
+  }
+
   function stop() {
     active = false;
     if (loopTimer) { clearTimeout(loopTimer); loopTimer = 0; }
+    /* v10.263: الفلاش يطفي فعليًا لما نسيب الكاميرا (المختبر لقاها شغالة بعد الخروج) */
+    try {
+      const t0 = stream && stream.getVideoTracks()[0];
+      if (t0 && t0.applyConstraints) t0.applyConstraints({ advanced: [{ torch: false }] }).catch(() => {});
+      torchOn = false;
+      torchWanted = false;   /* v10.287: الخروج من الكاميرا يمسح رغبة الفلاش خالص */
+      torchUser = false;
+    } catch (e) {}
     if (stream) {
       stream.getTracks().forEach(t => { try { t.stop(); } catch (e) {} });
       stream = null;
     }
     imageCapture = null;
-    torchOn = false;
+    torchOn = false;   /* v10.287: الجهاز بيطفي النور، والرغبة كمان بتتمسح في stop() */
     if (videoEl) { try { videoEl.srcObject = null; } catch (e) {} }
   }
 
   async function start(el, onCode, onState) {
+    /* v10.287: جلسة كاميرا جديدة = فلاش مقفول دايماً */
+    torchWanted = false;
+    torchUser = false;
+    torchOn = false;
+    rearProbeStarted = false;
+    rearUsable = [];
     videoEl = el;
     /* v10.177: تسخين الـWorker بدري — أول فك بعد التصوير يبقى سريع */
     try { const w = getBcWorker(); if (w) w.postMessage({ id: 0, warm: true }); } catch (e) {}
@@ -436,6 +634,8 @@
     active = true;
     lastValue = ''; lastAt = 0;
     onState && onState('live');
+    /* v10.263: لو المستخدم كان مشغّل الفلاش يترجع لما الكاميرا تعيد الفتح */
+    await reapplyTorch('start');
 
     loadWasm().catch(() => { loadZXing().catch(() => { debug.error = 'no-decoder'; }); });
 
@@ -450,6 +650,8 @@
       }
       debug.frames++;
       debug.lastMs = Math.round((window.performance || Date).now() - t0);
+      /* v10.207: قياس زمن الفريم — الجهاز البطيء يقلل لقطات البيرست */
+      try { perfMs = perfMs ? Math.round(perfMs * 0.7 + debug.lastMs * 0.3) : debug.lastMs; } catch (e) {}
 
       if (vals && vals.length) {
         const fresh = vals.filter(v => v && (v !== lastValue || Date.now() - lastAt > 2500));
@@ -582,6 +784,9 @@
       if (!t || !prev || !t.applyConstraints) return;
       await withTimeout(t.applyConstraints({ width: { ideal: prev.width || 1280 }, height: { ideal: prev.height || 720 }, frameRate: { ideal: 15, max: 20 } }), 600, 'restore-timeout');
     } catch (e) {}
+    torchLog('after-restore');
+    await reapplyTorch('restore');
+    torchLog('after-reapply');
   }
 
   async function captureStill(el) {
@@ -604,10 +809,11 @@
     if (video && video.videoWidth) {
       const t1 = Date.now();
       const w = video.videoWidth, h = video.videoHeight;
-      const c = document.createElement('canvas');
+      let c = document.createElement('canvas');
       c.width = w; c.height = h;
       c.getContext('2d').drawImage(video, 0, 0, w, h);
-      debug.still = { kind: 'canvas', w: w, h: h, bytes: 0, ms: Date.now() - t1, totalMs: Date.now() - tAll };
+      if (mirrored) c = flipCanvas(c);
+      debug.still = { kind: 'canvas', w: w, h: h, bytes: 0, ms: Date.now() - t1, totalMs: Date.now() - tAll, mirrored: mirrored };
       await restoreTrack(prevC);
       return { src: c, w: w, h: h, kind: 'canvas' };
     }
@@ -616,7 +822,11 @@
   }
 
   /* v10.169: مسار سريع — تمريرة واحدة على نسخة ١٢٨٠ رمادي (بدون خطة مناطق متعددة) */
-  async function decodeFast(source, w, h) {
+  async function decodeFast(source, w, h, budgetMs) {
+    /* v10.261: التمريرة المبكرة ليها ميزانية صارمة (٢.٥ ثانية) وبمحرّك الـworker بس.
+       قبل كده كانت بتجرّب worker → wasm → native → zxing-js، ولما الفريم يطلع مش واضح
+       كانت بتاخد ١٣–١٥ ثانية وترجع صفر وتأخّر التحليل الأساسي. التحليل الأساسي
+       (decodeFastStill/decodeSource) لسه بيجرّب كل المحرّكات — التغطية الكاملة هناك. */
     try {
       const maxW = 1280;
       const k = Math.min(1, maxW / (w || 1));
@@ -626,7 +836,14 @@
       const ctx = c.getContext('2d');
       if (!ctx) return [];
       ctx.drawImage(source, 0, 0, w, h, 0, 0, W, H);
-      return await readCanvas(c);
+      /* budget 0 = السلسلة الكاملة (worker → wasm → native → zxing) زي الأول */
+      if (Number(budgetMs) === 0) return await readCanvas(c);
+      const budget = Math.max(600, Math.min(4000, Number(budgetMs) || 2500));
+      const t0 = Date.now();
+      let out = [];
+      try { out = await withTimeout(workerReadCanvas(c), budget, 'fast-budget'); } catch (e) { out = []; }
+      debug.fast = { ms: Date.now() - t0, n: (out || []).length, budget: budget };
+      return out || [];
     } catch (e) { return []; }
   }
 
@@ -776,6 +993,8 @@
         if (s3.iso != null) adv.iso = s3.iso;
         try { await withTimeout(t.applyConstraints({ advanced: [adv] }), 400, 'exp-lock'); out.exposure = 'manual'; } catch (e) {}
       }
+      /* v10.261: الفلاش بيترجع بعد آخر constraints في prepareShot — مش جوه فرع الإكسبوجر بس */
+      await reapplyTorch('prepare');
       out.locked = true;
     } catch (e) { out.err = (e && e.name) || 'focus-failed'; }
     try { debug.focus = out; } catch (e) {}
@@ -795,16 +1014,59 @@
       if (wm.indexOf('continuous') >= 0) adv.push({ whiteBalanceMode: 'continuous' });
       if (adv.length) await withTimeout(t.applyConstraints({ advanced: adv }), 500, 'unlock');
     } catch (e) {}
+    await reapplyTorch('unlock');
   }
 
-  async function setTorch(v) {
-    if (!stream) return false;
+  /* v10.261: تسجيل حالة الفلاش الحقيقية من getSettings بعد كل تغيير constraints */
+  function torchLog(ev, extra) {
+    try {
+      const t = stream && stream.getVideoTracks()[0];
+      const st = (t && t.getSettings) ? (t.getSettings() || {}) : {};
+      const d = { ev: ev, want: torchWanted, flag: torchOn, real: st.torch === true ? true : (st.torch === false ? false : 'n/a') };
+      if (extra) Object.assign(d, extra);
+      if (window.dlog) window.dlog('torch_state', d);
+      debug.torchState = d;
+    } catch (e) {}
+  }
+
+  async function setTorch(v, byUser) {
+    /* v10.287: الرغبة في الفلاش = ضغطة المستخدم بس. أي تشغيل تلقائي مايترجّعش تاني */
+    torchWanted = !!v && !!byUser;
+    torchUser = !!v && !!byUser;
+    if (!stream) return torchOn;
     const track = stream.getVideoTracks()[0];
     try {
       await track.applyConstraints({ advanced: [{ torch: !!v }] });
       torchOn = !!v;
+      torchLog('set');
       return torchOn;
     } catch (e) { return torchOn; }
+  }
+
+  /* v10.261: أي applyConstraints (فوكس/مقاس/تعريض) بيطفي الفلاش على iOS وأغلفة أندرويد.
+     بنرجّعه بعد كل تغيير constraints لو المستخدم طالبه. */
+  async function reapplyTorch(reason) {
+    try {
+      if (!torchWanted || !torchUser) {
+        /* v10.287: مفيش طلب مستخدم → نأكد إن الفلاش مقفول بعد أي تغيير constraints */
+        try {
+          const tk = stream.getVideoTracks()[0];
+          if (tk && tk.applyConstraints) await tk.applyConstraints({ advanced: [{ torch: false }] }).catch(() => {});
+          torchOn = false;
+        } catch (e) {}
+        return false;
+      }
+      if (!stream) return false;
+      const track = stream.getVideoTracks()[0];
+      if (!track || !track.applyConstraints) return false;
+      const st = (track.getSettings && track.getSettings()) || {};
+      if (st.torch === true) { torchOn = true; return true; }
+      await withTimeout(track.applyConstraints({ advanced: [{ torch: true }] }), 400, 'torch-reapply');
+      torchOn = true;
+      debug.torchReapply = String(reason || '');
+      try { torchLog('reapply', { why: String(reason || '') }); } catch (e) {}
+      return true;
+    } catch (e) { return false; }
   }
 
   /* لقطة أوضح واحدة من ٣–٥ لقطات متتالية */
@@ -863,12 +1125,30 @@
     return { src: best.c, w: best.w, h: best.h, kind: best.kind, sharp: best.s, mean: best.mean, scores: scores };
   }
 
+  /* v10.287: طفي الفلاش فورًا وامسح أي رغبة (تبديل كاميرا/إخفاء التاب/الخروج) */
+  async function torchOff(reason) {
+    try {
+      torchWanted = false;
+      torchUser = false;
+      const track = stream && stream.getVideoTracks()[0];
+      if (track && track.applyConstraints) {
+        await track.applyConstraints({ advanced: [{ torch: false }] }).catch(() => {});
+      }
+      torchOn = false;
+      try { torchLog('hardoff', { why: String(reason || '') }); } catch (e) {}
+    } catch (e) {}
+    return false;
+  }
+
   async function toggleTorch() {
     if (!stream) return false;
     const track = stream.getVideoTracks()[0];
     try {
       await track.applyConstraints({ advanced: [{ torch: !torchOn }] });
       torchOn = !torchOn;
+      torchWanted = torchOn;
+      torchUser = torchOn;
+      torchLog('toggle');
       return torchOn;
     } catch (e) {
       return false;
@@ -884,12 +1164,17 @@
         return { w: st.width || 0, h: st.height || 0, aspect: st.width && st.height ? st.width / st.height : 0, facing: st.facingMode || '' };
       } catch (e) { return { w: 0, h: 0, aspect: 0, facing: '' }; }
     },
-    captureStill, captureSharpest, warmWorker: () => { try { const w = getBcWorker(); if (w) w.postMessage({ id: 0, warm: true }); } catch (e) {} }, prepareShot, unlockShot, sharpStats, sharpLive, setTorch, decodeMulti, BLUR_MIN, STABLE_MIN, focusAt, focusReset,
+    captureStill, captureSharpest, warmWorker: () => { try { const w = getBcWorker(); if (w) w.postMessage({ id: 0, warm: true }); } catch (e) {} }, prepareShot, unlockShot, sharpStats, sharpLive, setTorch, torchOff, decodeMulti, BLUR_MIN, STABLE_MIN, focusAt, focusReset, isAndroid: () => IS_ANDROID, isWebView: () => IS_WEBVIEW, perf: () => perfMs, setPerf: (v) => { perfMs = v || 0; }, mirrored: () => mirrored,
     decodeSource, decodeFast, lastPositions: () => lastPositions.slice(),
     loadZXing, loadWasm, toggleTorch, capture,
     isActive: () => active,
+    probeRear: probeRearCameras,
+    rearCount: () => rearUsable.length,
+    switchRear: switchRearCamera,
     torchAvailable: () => torchSupported,
     isTorchOn: () => torchOn,
+    isTorchWanted: () => torchWanted,
+    reapplyTorch,
     debug: () => Object.assign({}, debug, { active, torchOn, js: !!window.ZXing })
   };
 })();

@@ -28,6 +28,13 @@ class DiagnosticsActivity : ComponentActivity() {
     private var report = ""
     /** The page's own ring buffer, as the page wrote it. */
     private var webLog = ""
+    /** The one-line summary of the last self-test, refreshed whenever the screen comes back. */
+    private var lastRunView: TextView? = null
+
+    override fun onResume() {
+        super.onResume()
+        lastRunView?.text = SelfTest.lastRunLine(this)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -49,10 +56,26 @@ class DiagnosticsActivity : ComponentActivity() {
             setTextColor(Color.WHITE)
             setPadding(0, 0, 0, 24)
         })
+        // The last self-test in one line, so the tester and the reader of the report are looking at
+        // the same figure - and neither of them has to open a log to find it.
+        lastRunView = TextView(this).apply {
+            text = SelfTest.lastRunLine(this@DiagnosticsActivity)
+            textSize = 14f
+            setTextColor(0xFFFFC857.toInt())
+            setPadding(0, 0, 0, 20)
+        }
+        box.addView(lastRunView)
         box.addView(body)
         report = maskNumbers(buildSystemReport(includeDevice = false))
         val params = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
         params.topMargin = 32
+        box.addView(Button(this).apply {
+            text = "فحص الجهاز"
+            setOnClickListener {
+                EventLog.add(this@DiagnosticsActivity, "selftest_open", "diagnostics", "")
+                startActivity(android.content.Intent(this@DiagnosticsActivity, SelfTestActivity::class.java))
+            }
+        }, params)
         box.addView(Button(this).apply {
             text = "انسخ التقرير"
             setOnClickListener {
@@ -86,12 +109,28 @@ class DiagnosticsActivity : ComponentActivity() {
     }
 
     /**
-     * The log leaves the phone the way its owner chooses: a text share that WhatsApp (or anything
-     * else) can take. Same redaction as the copied report - no device name, no model, no identifiers.
+     * The log goes to the server, the same way the self-test rows do - not to WhatsApp. The button
+     * used to open a share sheet, so "بعت لوج" quietly became "share to WhatsApp" while a working
+     * uploader sat unused in the same build. Same redaction either way: no device name, no model.
      */
     private fun sendLog() {
         val diagnostics = report.ifBlank { maskNumbers(buildSystemReport(includeDevice = false)) }
-        LogReport.share(this, LogReport.build(this, diagnostics, webLog))
+        val body = LogReport.build(this, diagnostics, webLog)
+        val payload = runCatching {
+            org.json.JSONObject().put("kind", "log").put("body", body).toString()
+        }.getOrElse { body }
+        val context = applicationContext
+        Thread {
+            val result = SelfTest.sendLog(context, payload)
+            runOnUiThread {
+                val message = when (result) {
+                    "sent" -> "اللوج اتبعت للسيرفر ✓"
+                    "sent-standby" -> "السيرفر مش راد — اتبعت على الرابط الاحتياطي"
+                    else -> "مش قادر يوصل — اللوج اتحفظ وهيتعاد لوحده"
+                }
+                android.widget.Toast.makeText(this@DiagnosticsActivity, message, android.widget.Toast.LENGTH_LONG).show()
+            }
+        }.start()
     }
 
     private fun cameraModeLabel(): String =
@@ -113,6 +152,7 @@ class DiagnosticsActivity : ComponentActivity() {
         lines.add("")
         lines.add("الذاكرة: " + used + " م.ب من " + total + " م.ب (الحد " + max + " م.ب)")
         lines.add("آخر فتح بارد: " + if (cold > 0) "$cold مللي" else "غير مسجّل")
+        lines.add(SelfTest.lastRunLine(this))
         lines.add("عدد الـWebView: 1 — الكاميرا: " + WebShellActivity.cameraState)
         lines.add("كاميرا: " + if (WebShellActivity.liveCamera(this)) "بث مباشر داخل الصفحة" else "كاميرا الموبايل (دقة كاملة)")
         lines.add("خدمات/مهام خلفية: 0")

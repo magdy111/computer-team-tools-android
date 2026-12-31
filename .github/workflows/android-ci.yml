@@ -72,6 +72,17 @@ jobs:
             # وده أخطر من الفشل: «نجاح» وهو مالمسش واجهة (تشغيل ٣١) أو فشل صريح (تشغيل ٣٢).
             exit $TEST_RC
 
+      # A run that measured nothing is worse than no run: it prints "success" over an app that was
+      # never exercised. These two lines are the proof the app under test is the current one - the
+      # version row and the shell's own web build. Missing either one aborts the run.
+      - name: Refuse a run that measured nothing
+        if: always()
+        run: |
+          LOG=$(ls -t ci-artifacts/logcat.txt ci-artifacts/reports/**/logcat*.txt 2>/dev/null | head -1)
+          echo "log under test: $LOG"
+          grep -q 'fileInMain-tag=' "$LOG" || { echo "TEST-ABORT: fileInMain-tag= never printed - the APK under test does not carry the measurement code"; exit 1; }
+          grep -q 'webRunning=' "$LOG" || { echo "TEST-ABORT: webRunning= never printed - the app never reported the web pack it runs"; exit 1; }
+
       - name: Collect test reports
         if: always()
         run: |

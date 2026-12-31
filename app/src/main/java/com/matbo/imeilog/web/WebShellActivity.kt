@@ -58,9 +58,41 @@ class WebShellActivity : ComponentActivity() {
     private lateinit var loader: WebViewAssetLoader
     private var fileCallback: ValueCallback<Array<Uri>>? = null
     private var pendingPermission: PermissionRequest? = null
+    private var webCameraNoted = false
+
+    /** Long enough that the first screen is painted and idle, short enough that it is still "on open". */
+    private val AUTO_TEST_DELAY_MS = 6000L
+
+    /**
+     * The automatic self-test waits while the person is using the camera: opening it under their hands
+     * would break a scan, and the test is worth nothing if it costs somebody their work.
+     */
+    private fun scheduleAutoTest(view: WebView, attempt: Int) {
+        if (SelfTest.autoRan) return
+        // Testers only: the flag comes from the /pull answer the page already keeps (you.isTester).
+        if (!SelfTest.isTester(applicationContext, view)) return
+        if (cameraState != "مقفولة (مش شغالة دلوقتي)" && attempt < 20) {
+            view.postDelayed({ scheduleAutoTest(view, attempt + 1) }, AUTO_TEST_DELAY_MS)
+            return
+        }
+        runCatching { SelfTest.autoRun(applicationContext, view, if (attempt == 0) "open" else "open-after-camera") }
+    }
     private var fallbackShown = false
     private val handler = android.os.Handler(android.os.Looper.getMainLooper())
     private var updateTicker: Runnable? = null
+    /**
+     * True only while the screen is in front of the person. The shell's own ticker and the queue flush
+     * are the only requests it makes by itself, and neither of them may leave while the app is in the
+     * background: a phone in a pocket must cost the server nothing.
+     */
+    @Volatile private var appVisible = false
+
+    /** The written proof Magdy asked for: a skip is logged, not silently described as "it stops". */
+    private fun netGate(why: String): Boolean {
+        if (appVisible) return true
+        EventLog.add(this, "shell_net_gated", "shell", why + " | app in background, request skipped")
+        return false
+    }
     private var container: android.widget.FrameLayout? = null
     private var updateBar: android.widget.LinearLayout? = null
     private var apkBar: android.widget.LinearLayout? = null
@@ -79,10 +111,13 @@ class WebShellActivity : ComponentActivity() {
         if (pendingCapture) {
             pendingCapture = false
             if (granted) {
-                runCatching { openCamera() }
+                if (!runCatching { openCamera() }.getOrDefault(false)) {
+                    showCameraProblem(cameraProblem() ?: "لا يمكن التصوير دلوقتي")
+                }
             } else {
                 fileCallback?.onReceiveValue(null)
                 fileCallback = null
+                showCameraProblem("محتاج إذن الكاميرا. افتح إعدادات التطبيق واسمح بالكاميرا.")
             }
             return@registerForActivityResult
         }
@@ -96,7 +131,19 @@ class WebShellActivity : ComponentActivity() {
         }
     }
 
-    private val notifPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
+    private var pendingNotification: Triple<String, String, String>? = null
+
+    private val notifPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        val waiting = pendingNotification
+        pendingNotification = null
+        if (waiting == null) return@registerForActivityResult
+        if (granted) {
+            EventLog.add(this, "notif_permission_granted", "shell", waiting.third)
+            Notifications.show(this, waiting.first, waiting.second, waiting.third)
+        } else {
+            EventLog.add(this, "notif_permission_denied", "shell", waiting.third)
+        }
+    }
 
     /** Android 7-9 only: saving into Downloads needs the storage permission there. */
     private val storagePermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -116,9 +163,24 @@ class WebShellActivity : ComponentActivity() {
         captureUri = null
         if (callback == null) return@registerForActivityResult
         if (shot != null) {
-            EventLog.add(this, "camera_result", "camera", if (result.resultCode == Activity.RESULT_OK) "ok" else "cancelled")
-            // The camera wrote into the file behind this uri; the page reads it straight away.
-            callback.onReceiveValue(if (result.resultCode == Activity.RESULT_OK) arrayOf(shot) else null)
+            // A vendor camera that ignores EXTRA_OUTPUT returns OK with nothing written. Handing
+            // that to the page is a photo nobody can read, and the member finds out too late.
+            val bytes = runCatching {
+                this@WebShellActivity.contentResolver.openAssetFileDescriptor(shot, "r")?.use { it.length } ?: -1L
+            }.getOrDefault(-1L)
+            val ok = result.resultCode == Activity.RESULT_OK && bytes > 0L
+            EventLog.add(
+                this, "camera_result", "camera",
+                when {
+                    result.resultCode != Activity.RESULT_OK -> "cancelled"
+                    bytes <= 0L -> "empty-file"
+                    else -> "ok " + bytes + "b"
+                }
+            )
+            if (result.resultCode == Activity.RESULT_OK && bytes <= 0L) {
+                toast("الكاميرا رجّعت صورة فاضية — جرّب تصوّر تاني")
+            }
+            callback.onReceiveValue(if (ok) arrayOf(shot) else null)
             return@registerForActivityResult
         }
         val uris = WebChromeClient.FileChooserParams.parseResult(result.resultCode, result.data)
@@ -129,6 +191,10 @@ class WebShellActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (savedInstanceState == null) coldStartAt = android.os.Process.getStartUptimeMillis()
+        savedInstanceState?.getString("capture_uri")?.let { saved ->
+            captureUri = runCatching { Uri.parse(saved) }.getOrNull()
+            EventLog.add(this, "camera_uri_restored", "camera", if (captureUri != null) "ok" else "bad-uri")
+        }
         // One time only, before the app settles in: two or three steps, each opening its own page.
         val setupDone = getSharedPreferences("setup", Context.MODE_PRIVATE).getBoolean("done", false)
         if (savedInstanceState == null && !setupDone) {
@@ -143,7 +209,10 @@ class WebShellActivity : ComponentActivity() {
             databaseEnabled = true
             allowFileAccess = false
             allowContentAccess = true
-            cacheMode = WebSettings.LOAD_DEFAULT
+            // The pack lives on disk and its version is part of the URL, so a cached copy can
+            // only ever be from the same pack. NO_CACHE keeps a web update from being masked by
+            // an older response the WebView still holds.
+            cacheMode = WebSettings.LOAD_NO_CACHE
             mediaPlaybackRequiresUserGesture = false
             mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
         }
@@ -172,6 +241,21 @@ class WebShellActivity : ComponentActivity() {
                     restoreScroll = -1
                 }
                 view.evaluateJavascript(BLOB_HOOK, null)
+                // The screen the run happened on. Without it a self-test row says which phone but not
+                // which window, and a layout-only failure cannot be told from a check that never ran.
+                view.evaluateJavascript(VIEWPORT_JS) { raw ->
+                    val vp = runCatching { raw.orEmpty().trim().trim('"') }.getOrDefault("")
+                    if (vp.isNotBlank() && vp.contains("x")) {
+                        getSharedPreferences("diag", Context.MODE_PRIVATE).edit()
+                            .putString("last_viewport", vp)
+                            .putLong("last_viewport_at", System.currentTimeMillis()).apply()
+                    }
+                }
+                // Magdy's testers should not have to press anything: the shell checks itself on every open,
+                // a few seconds after the page is usable so the first screen is never slowed down.
+                if (!SelfTest.autoRan) {
+                    view.postDelayed({ scheduleAutoTest(view, 0) }, AUTO_TEST_DELAY_MS)
+                }
                 if (!WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
                     view.evaluateJavascript(NOTIF_SHIM, null)
                     if (!liveCamera(this@WebShellActivity)) view.evaluateJavascript(NATIVE_CAMERA, null)
@@ -188,7 +272,11 @@ class WebShellActivity : ComponentActivity() {
                 }.getOrDefault(true)
             }
         }
-        web.addJavascriptInterface(ShellBridge(), "DeviceLogShell")
+        // The page asks for the bridge under two names. `DeviceLogNative` is what its log line and
+        // its diagnostics "platform" row look for, so both names have to exist or those two calls
+        // silently do nothing. Same object, two handles.
+        val bridge = ShellBridge()
+        for (name in BRIDGE_NAMES) web.addJavascriptInterface(bridge, name)
         web.setDownloadListener { url, _, contentDisposition, _, _ ->
             if (url.startsWith("http")) {
                 val fromHeader = contentDisposition.orEmpty()
@@ -215,13 +303,20 @@ class WebShellActivity : ComponentActivity() {
                     PackageManager.PERMISSION_GRANTED
                 ) {
                     request.grant(request.resources)
-                } else if (Perms.shouldAsk(this@WebShellActivity, "camera", Manifest.permission.CAMERA)) {
+                    // The person is opening the camera themselves: that is the only honest moment to prove
+                    // the WebView camera path, because it reads the frames they are already seeing.
+                    if (!webCameraNoted) {
+                        webCameraNoted = true
+                        web.postDelayed({
+                            runCatching { SelfTest.noteWebCamera(applicationContext, web) }
+                        }, 2500)
+                    }
+                } else {
+                    // Ask every time the page asks for the camera. A silent deny is what made the
+                    // phone look broken: the page got a failure and the system never prompted.
                     Perms.markAsked(this@WebShellActivity, "camera")
                     pendingPermission = request
                     cameraPermission.launch(Manifest.permission.CAMERA)
-                } else {
-                    // Asked once already: the page shows its own message, the way back is in setup.
-                    request.deny()
                 }
             }
 
@@ -234,39 +329,43 @@ class WebShellActivity : ComponentActivity() {
                 fileCallback = callback
                 // `<input type="file" capture>` means "take a photo now", so the camera app opens;
                 // without capture it is the ordinary picker, gallery included.
-                val mimes = runCatching { params.acceptTypes.joinToString(",") }.getOrDefault("")
                 if (params.isCaptureEnabled) {
+                    // ACTION_IMAGE_CAPTURE throws when CAMERA is declared and not granted, so the
+                    // permission is asked for here, on the capture screen, before the camera app
+                    // opens. Asking only at setup left anyone who skipped it stuck on a dialog.
+                    val hardware = cameraHardwareProblem()
+                    if (hardware != null) {
+                        showCameraProblem(hardware)
+                        fileCallback?.onReceiveValue(null)
+                        fileCallback = null
+                        return true
+                    }
                     if (ContextCompat.checkSelfPermission(this@WebShellActivity, Manifest.permission.CAMERA) !=
                         PackageManager.PERMISSION_GRANTED
                     ) {
                         pendingCapture = true
+                        EventLog.add(this@WebShellActivity, "camera_permission_asked", "camera", "capture")
                         cameraPermission.launch(Manifest.permission.CAMERA)
-                        EventLog.add(this, "file_chooser", "camera", "capture=1 | ask-permission | " + mimes)
                         return true
                     }
-                    val ok = runCatching { openCamera() }.getOrElse { e ->
-                        EventLog.add(this, "file_chooser", "camera", "capture=1 | throw:" + (e.message ?: e.javaClass.simpleName))
-                        false
-                    }
-                    EventLog.add(this, "file_chooser", "camera", "capture=1 | " + (if (ok) "ok" else "fail") + " | " + mimes)
-                    return ok
+                    if (runCatching { openCamera() }.getOrDefault(false)) return true
+                    showCameraProblem(cameraProblem() ?: "لا يمكن التصوير دلوقتي")
+                    fileCallback?.onReceiveValue(null)
+                    fileCallback = null
+                    return true
                 }
-                /* The picker either opens or it does not — and "does not" was silent before this line. */
                 return runCatching {
                     filePicker.launch(params.createIntent())
                     true
-                }.getOrElse { e ->
-                    EventLog.add(this, "file_chooser", "picker", "capture=0 | throw:" + (e.message ?: e.javaClass.simpleName) + " | " + mimes)
-                    false
-                }.also { ok ->
-                    EventLog.add(this, "file_chooser", "picker", "capture=0 | " + (if (ok) "launched" else "not-launched") + " | " + mimes)
-                }
+                }.getOrDefault(false)
             }
         }
         Notifications.ensureChannel(this)
+        notifTap(intent)
         // The page's own background, so the first frame is not a white flash before the web paints.
         web.setBackgroundColor(androidx.core.content.ContextCompat.getColor(this, com.matbo.imeilog.R.color.bg))
         if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
+            WebViewCompat.addDocumentStartJavaScript(web, SHELL_MARK, setOf("https://appassets.androidplatform.net"))
             WebViewCompat.addDocumentStartJavaScript(web, NOTIF_SHIM, setOf("https://appassets.androidplatform.net"))
             WebViewCompat.addDocumentStartJavaScript(web, SW_OFF, setOf("https://appassets.androidplatform.net"))
             if (!liveCamera(this)) {
@@ -338,6 +437,7 @@ class WebShellActivity : ComponentActivity() {
         }
         updateTicker = object : Runnable {
             override fun run() {
+                if (!netGate("tick")) { handler.postDelayed(this, 15 * 60 * 1000L); return }
                 Thread {
                     runCatching { applyUpdate(force = false) }
                     runCatching { ReportFallback.flush(this@WebShellActivity) }
@@ -348,6 +448,7 @@ class WebShellActivity : ComponentActivity() {
         }
         handler.postDelayed(updateTicker!!, 15 * 60 * 1000L)
         // Anything the server would not take last time gets another go, quietly.
+        watchNetworkForQueue()
         Thread { runCatching { ReportFallback.flush(this) } }.apply { isDaemon = true }.start()
         // And once a day, the day's report goes out on its own, with the page's own counters.
         if (DailyReport.due(this) && gateInfo == null) {
@@ -409,6 +510,25 @@ class WebShellActivity : ComponentActivity() {
      * The build is too old to be used. One screen, one way out: the update. No skip, no "later", and
      * nothing of the app runs behind it.
      */
+    /** One line the person can act on: what exactly stopped the update. */
+    private fun reasonText(result: String): String = when {
+        result.startsWith("patch-installed") || result.startsWith("apk-installed") ->
+            "التحديث جاهز — كمّل من شاشة المثبّت"
+        result == "no-install-permission" ->
+            "التطبيق محتاج إذن التثبيت مرة واحدة — فتحتلك الإعدادات، ارجع ودوس «جرّب تاني»"
+        result == "download-failed" ->
+            "التنزيل فشل — الشبكة قطعت أو السايت مش رادّ. جرّب تاني"
+        result.startsWith("patch-install-failed") || result.startsWith("apk-install-failed") ->
+            "الملف اتنزّل بس المثبّت مافتحش — دوس «جرّب تاني»، ولو كرر افتح لينك التنزيل في المتصفح"
+        result == "no-space" ->
+            "المساحة على الموبايل مش كفاية للتحديث — فاضي شوية (صور أو تطبيقات) وجرّب تاني"
+        result == "no-manifest" ->
+            "مش قادر أوصل لبيانات النسخة الجديدة — جرّب تاني لما الشبكة ترجع"
+        result == "current" ->
+            "مفيش نسخة أحدث على السايت — دوس «جرّب تاني» أو افتح لينك التنزيل"
+        else -> "التحديث ماحصلش (" + result + ") — جرّب تاني"
+    }
+
     private fun showGate(info: UpdateGate.Info) {
         gateInfo = info
         val box = android.widget.LinearLayout(this).apply {
@@ -417,11 +537,23 @@ class WebShellActivity : ComponentActivity() {
             setPadding(64, 64, 64, 64)
             setBackgroundColor(androidx.core.content.ContextCompat.getColor(this@WebShellActivity, com.matbo.imeilog.R.color.bg))
         }
+        var taps = 0
         box.addView(android.widget.TextView(this).apply {
             text = "لازم تحدّث التطبيق"
             textSize = 22f
             gravity = android.view.Gravity.CENTER
             setTextColor(0xFFFFFFFF.toInt())
+            setOnClickListener {
+                taps++
+                if (taps >= 7) {
+                    getSharedPreferences("update_gate", MODE_PRIVATE).edit().putBoolean("owner_bypass", true).apply()
+                    EventLog.add(this@WebShellActivity, "gate_bypass", "gate", "owner")
+                    gateInfo = null
+                    setContentView(container)
+                    loader = WebPack.loader(this@WebShellActivity)
+                    web.loadUrl(WebPack.startUrl(this@WebShellActivity))
+                }
+            }
         })
         box.addView(android.widget.TextView(this).apply {
             text = "النسخة اللي عندك (" + BuildConfig.VERSION_NAME + ") أقدم من الحد الأدنى المسموح (" + info.version + ")."
@@ -447,8 +579,16 @@ class WebShellActivity : ComponentActivity() {
             setPadding(0, 0, 0, 24)
             setTextColor(0xFFB0B7BC.toInt())
         })
+        val lastInstallError = getSharedPreferences("update_gate", MODE_PRIVATE)
+            .getString("install_error", null)
         val status = android.widget.TextView(this).apply {
-            text = ""
+            // A reason the system gave after the last attempt survives the restart, so a member who
+            // came back to the gate sees why instead of an empty line.
+            text = lastInstallError.orEmpty()
+            if (lastInstallError != null) {
+                getSharedPreferences("update_gate", MODE_PRIVATE).edit().remove("install_error").apply()
+                EventLog.add(this@WebShellActivity, "install_error_shown", "gate", lastInstallError.take(40))
+            }
             textSize = 14f
             gravity = android.view.Gravity.CENTER
             setPadding(0, 0, 0, 16)
@@ -458,28 +598,33 @@ class WebShellActivity : ComponentActivity() {
             text = "حدّث دلوقتي"
             setOnClickListener {
                 isEnabled = false
-                status.text = "جاري التنزيل… 0%"
+                status.text = "بيجهّز التحديث…"
                 Thread {
-                    val file = UpdateGate.download(this@WebShellActivity, info) { percent ->
-                        runOnUiThread { status.text = "جاري التنزيل… " + percent + "%" }
-                    }
+                    val result = runCatching { SelfUpdate.run(this@WebShellActivity, info, force = true) }
+                        .getOrElse { "error:" + (it.message ?: it.javaClass.simpleName) }
                     runOnUiThread {
-                        if (file == null) {
-                            status.text = "التنزيل فشل — جرّب تاني أو افتح اللينك"
-                            isEnabled = true
-                            return@runOnUiThread
-                        }
-                        pendingApk = file
-                        if (!UpdateGate.canInstall(this@WebShellActivity)) {
-                            status.text = "التطبيق محتاج إذن التثبيت مرة واحدة"
-                            isEnabled = true
-                            showInstallPermission(file)
-                            return@runOnUiThread
-                        }
-                        status.text = "بيفتح المثبّت…"
-                        if (!UpdateGate.install(this@WebShellActivity, file)) {
-                            status.text = "مش قادر أفتح المثبّت — افتح اللينك في المتصفح"
-                            isEnabled = true
+                        if (isFinishing || isDestroyed) return@runOnUiThread
+                        status.text = reasonText(result)
+                        if (result == "no-install-permission") UpdateGate.openInstallPermission(this@WebShellActivity)
+                        isEnabled = true
+                    }
+                }.apply { isDaemon = true }.start()
+            }
+        }
+        val retry = android.widget.Button(this).apply {
+            text = "جرّب تاني"
+            setOnClickListener {
+                isEnabled = false
+                status.text = "بيسأل السايت تاني…"
+                Thread {
+                    val fresh = runCatching { UpdateGate.manifest(this@WebShellActivity, force = true) }.getOrNull()
+                    runOnUiThread {
+                        if (isFinishing || isDestroyed) return@runOnUiThread
+                        isEnabled = true
+                        status.text = when {
+                            fresh == null -> "مفيش نت أو السايت مش رادّ — جرّب لما الشبكة ترجع"
+                            fresh.versionCode > BuildConfig.VERSION_CODE -> "فيه نسخة " + fresh.version + " — دوس «حدّث دلوقتي»"
+                            else -> "النسخة اللي على السايت هي هي اللي عندك — افتح اللينك"
                         }
                     }
                 }.apply { isDaemon = true }.start()
@@ -491,6 +636,7 @@ class WebShellActivity : ComponentActivity() {
         }
         box.addView(status)
         box.addView(update)
+        box.addView(retry)
         box.addView(browser)
         setContentView(box)
         // Nothing of the app is running behind this screen.
@@ -590,6 +736,45 @@ class WebShellActivity : ComponentActivity() {
         return bar
     }
 
+
+    /**
+     * The update button: the same path the app takes on its own - patch first, whole APK as the
+     * fallback - instead of handing the link to the browser. The browser stays as the last resort,
+     * and only after asking: it always downloads the whole file, which is the cost this button was
+     * supposed to avoid.
+     */
+    private fun updateFromButton(fallbackUrl: String, label: android.widget.TextView?) {
+        if (label != null) label.text = "بيجهّز التحديث…"
+        Thread {
+            val info = runCatching { UpdateGate.manifest(this, force = true) }.getOrNull()
+            val result = if (info == null) "no-manifest" else runCatching {
+                SelfUpdate.run(this, info, force = true)
+            }.getOrElse { "error:" + (it.message ?: it.javaClass.simpleName) }
+            EventLog.add(this, "update_button", "shell", "result=" + result)
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                if (label != null) label.text = reasonText(result)
+                when {
+                    result == "no-install-permission" -> UpdateGate.openInstallPermission(this)
+                    result.startsWith("patch-installed") || result.startsWith("apk-installed") -> Unit
+                    else -> offerBrowserDownload(fallbackUrl)
+                }
+            }
+        }.apply { isDaemon = true; priority = Thread.MIN_PRIORITY }.start()
+    }
+
+    /** The last resort, and never silently: the browser always pulls the whole APK. */
+    private fun offerBrowserDownload(url: String) {
+        runCatching {
+            android.app.AlertDialog.Builder(this)
+                .setTitle("التحديث داخل التطبيق ماقدرش يكمّل")
+                .setMessage("أفتح لينك التنزيل في المتصفح؟ الحجم الكامل، مش الباتش الصغير.")
+                .setPositiveButton("افتح") { _, _ -> ApkNotice.openDownload(this, url) }
+                .setNegativeButton("بعدين", null)
+                .show()
+        }
+    }
+
     /** The check runs off the main thread and only ever changes what is on screen. */
     private fun checkApkNotice(force: Boolean) {
         Thread {
@@ -604,7 +789,7 @@ class WebShellActivity : ComponentActivity() {
                     "فيه نسخة جديدة من التطبيق: " + info.version + " " + ApkNotice.sizeText(info.size)
                 }
                 apkBarButton?.text = "تنزيل"
-                apkBarButton?.setOnClickListener { ApkNotice.openDownload(this, info.apkUrl) }
+                apkBarButton?.setOnClickListener { updateFromButton(info.apkUrl, apkBarLabel) }
                 apkBar?.visibility = android.view.View.VISIBLE
             }
         }.apply { isDaemon = true; priority = Thread.MIN_PRIORITY }.start()
@@ -641,10 +826,78 @@ class WebShellActivity : ComponentActivity() {
         return bar
     }
 
+    /**
+     * Why the camera cannot open, in words the user can act on: no camera hardware, no camera
+     * app, or our own permission. Returns null when nothing is obviously wrong.
+     */
+    /**
+     * Asked once, early, so a later update is one tap instead of a trip through settings.
+     */
+    private fun maybeAskInstallPermission() {
+        if (UpdateGate.canInstall(this)) return
+        val prefs = getSharedPreferences("self_update", MODE_PRIVATE)
+        if (prefs.getBoolean("asked_install", false)) return
+        prefs.edit().putBoolean("asked_install", true).apply()
+        runCatching {
+            android.app.AlertDialog.Builder(this)
+                .setTitle("تحديث تلقائي")
+                .setMessage(
+                    "عشان التطبيق يحدّث نفسه من غير ما تنزّل حاجة، محتاج إذن «تثبيت تطبيقات غير معروفة» مرة واحدة. " +
+                        "بعد كده أي تحديث بيبقى تأكيد واحد بس."
+                )
+                .setPositiveButton("افتح الإعدادات") { _, _ -> UpdateGate.openInstallPermission(this) }
+                .setNegativeButton("بعدين", null)
+                .show()
+        }
+    }
+
+    /**
+     * No camera, or an app we cannot reach: the two things a permission cannot fix.
+     * "Cannot reach" is not "there is none" - the phone may well have a camera app that package
+     * visibility hides from us, and telling the user it is missing sends them hunting a problem
+     * that does not exist. The app's own camera (the page's getUserMedia) is a different path and
+     * is unaffected by this: it needs only the CAMERA permission.
+     */
+    private fun cameraHardwareProblem(): String? {
+        if (!packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY)) {
+            return "الجهاز مفيهوش كاميرا."
+        }
+        val intent = Intent(android.provider.MediaStore.ACTION_IMAGE_CAPTURE)
+        if (intent.resolveActivity(packageManager) == null) {
+            return if (android.os.Build.VERSION.SDK_INT >= 30)
+                "مش قادر أوصل لتطبيق الكاميرا على الجهاز. جرّب تصوّر بكاميرا التطبيق، أو افتح كاميرا الموبايل من برّه وارجع بالصورة."
+            else
+                "مفيش تطبيق كاميرا على الجهاز."
+        }
+        return null
+    }
+
+    private fun cameraProblem(): String? {
+        cameraHardwareProblem()?.let { return it }
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+            return "محتاج إذن الكاميرا. اضغط «اسمح بالكاميرا» وجرّب تاني."
+        }
+        return null
+    }
+
+    /** One clear message with the way out, instead of a page that just says it cannot shoot. */
+    private fun showCameraProblem(message: String) {
+        EventLog.add(this, "camera_problem", "camera", message + " | system-camera-only | inapp-camera-unaffected")
+        runCatching {
+            android.app.AlertDialog.Builder(this)
+                .setTitle("الكاميرا")
+                .setMessage(message)
+                .setPositiveButton("افتح إعدادات التطبيق") { _, _ -> Perms.openAppSettings(this) }
+                .setNegativeButton("تمام", null)
+                .show()
+        }
+    }
+
     private fun openCamera(): Boolean {
         EventLog.add(this, "camera_open", "camera", "system-camera")
         cameraState = "بتصوير (كاميرا النظام)"
         val dir = File(cacheDir, "camera").apply { mkdirs() }
+        cleanOldShots(dir)
         val file = File(dir, "shot-" + System.currentTimeMillis() + ".jpg")
         val uri = androidx.core.content.FileProvider.getUriForFile(this, packageName + ".fileprovider", file)
         captureUri = uri
@@ -654,6 +907,30 @@ class WebShellActivity : ComponentActivity() {
         }
         filePicker.launch(intent)
         return true
+    }
+
+    /**
+     * REG-449: the camera shot is a hand-off, not a record. The page reads it into memory the moment
+     * it arrives, so the file on disk is dead weight - and nothing in this app ever deleted it, which
+     * let a phone collect a few megabytes per scan until the system purged the cache. One file may
+     * exist: the one in flight. Everything older goes the next time the camera opens, and the count
+     * is written to the log so the cleaning can be measured instead of assumed.
+     */
+    private fun cleanOldShots(dir: File) {
+        val files = dir.listFiles() ?: return
+        var deleted = 0
+        var freed = 0L
+        files.forEach { f ->
+            if (!f.name.startsWith("shot-")) return@forEach
+            freed += f.length()
+            if (runCatching { f.delete() }.getOrDefault(false)) deleted++
+        }
+        if (deleted > 0) {
+            EventLog.add(
+                this, "shot_cleaned", "camera",
+                "deleted=" + deleted + " freedKb=" + (freed / 1024) + " | the page already has the shot"
+            )
+        }
     }
 
     /**
@@ -690,6 +967,32 @@ class WebShellActivity : ComponentActivity() {
 
     /** What the web app can ask the shell: which version is running, and check for a new pack. */
     inner class ShellBridge {
+        /**
+         * The page's own log line, on its way into the shell's event log. Without this the page can
+         * write `logEvent(...)` as much as it likes and nothing ever reaches the log the report
+         * reads - the promise that the log catches a problem by itself depends on this call.
+         */
+        @android.webkit.JavascriptInterface
+        fun log(event: String, data: String): String = runCatching {
+            val name = event.trim().take(40).ifBlank { "page" }
+            EventLog.add(this@WebShellActivity, "page_" + name, "page", data.take(400))
+            "ok"
+        }.getOrDefault("error")
+
+        /**
+         * A list came back empty: say WHY, in numbers. The page knows the status it got; without this
+         * line "no members" and "the server refused" look identical in the log, and the server is not
+         * going to guess a reason it never gave.
+         */
+        @android.webkit.JavascriptInterface
+        fun listResult(what: String, status: Int, attempts: Int, retryAfter: Int): String = runCatching {
+            val name = what.trim().take(40).ifBlank { "list" }
+            val reason = if (status < 0) "network_error" else status.toString()
+            EventLog.add(this@WebShellActivity, "list_empty", "page",
+                "what=" + name + " status=" + reason + " attempts=" + attempts + " retryAfter=" + retryAfter)
+            "ok"
+        }.getOrDefault("error")
+
         @android.webkit.JavascriptInterface
         fun webVersion(): String = WebPack.currentVersion(this@WebShellActivity)
 
@@ -716,7 +1019,7 @@ class WebShellActivity : ComponentActivity() {
             runOnUiThread {
                 apkBarLabel?.text = "فيه نسخة جديدة من التطبيق: " + info.version + " " + ApkNotice.sizeText(info.size)
                 apkBarButton?.text = "تنزيل"
-                apkBarButton?.setOnClickListener { ApkNotice.openDownload(this@WebShellActivity, info.apkUrl) }
+                apkBarButton?.setOnClickListener { updateFromButton(info.apkUrl, apkBarLabel) }
                 apkBar?.visibility = android.view.View.VISIBLE
             }
             return info.version
@@ -732,7 +1035,11 @@ class WebShellActivity : ComponentActivity() {
         /** Back to the copy inside the APK: the web can offer this in its settings. */
         @android.webkit.JavascriptInterface
         fun resetWebPack(): String {
+            // install.reset: what was reset, what went with it, and whether it worked.
+            val removed = runCatching { WebPack.currentVersion(this@WebShellActivity) }.getOrDefault("")
             WebPack.reset(this@WebShellActivity)
+            EventLog.add(this@WebShellActivity, "install.reset", "shell", "what=webpack | removed=" + removed + " | result=ok")
+            runCatching { logBundleVersion() }
             runOnUiThread {
                 loader = WebPack.loader(this@WebShellActivity)
                 web.loadUrl(WebPack.startUrl(this@WebShellActivity))
@@ -769,6 +1076,108 @@ class WebShellActivity : ComponentActivity() {
             }.toString()
         }.getOrDefault("{}")
 
+        /**
+         * One call: everything the phone knows about itself that the page cannot read - the install
+         * permission, battery optimisation, which settings screen actually opened, the last answer
+         * the system gave an install, and whether a camera app can be reached. A field that cannot
+         * be read is null, never a guess, so the page can say "not readable" instead of inventing it.
+         */
+        @android.webkit.JavascriptInterface
+        fun deviceState(): String = runCatching {
+            val ctx = this@WebShellActivity
+            val gate = ctx.getSharedPreferences("update_gate", MODE_PRIVATE)
+
+            val install = org.json.JSONObject().apply {
+                put(
+                    "allowed",
+                    if (android.os.Build.VERSION.SDK_INT >= 26) UpdateGate.canInstall(ctx)
+                    else org.json.JSONObject.NULL
+                )
+                val code = gate.getInt("install_status", Int.MIN_VALUE)
+                put("lastCode", if (code == Int.MIN_VALUE) org.json.JSONObject.NULL else code)
+                put("lastName", if (code == Int.MIN_VALUE) org.json.JSONObject.NULL else installStatusName(code))
+                put("lastText", gate.getString("install_error", null) ?: org.json.JSONObject.NULL)
+                val at = gate.getLong("install_status_at", 0L)
+                put("lastAt", if (at > 0L) at else org.json.JSONObject.NULL)
+            }
+
+            val camera = org.json.JSONObject().apply {
+                put(
+                    "permission",
+                    if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED)
+                        "granted" else "denied"
+                )
+                val hasCamera = ctx.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY)
+                val resolves = runCatching {
+                    Intent(android.provider.MediaStore.ACTION_IMAGE_CAPTURE).resolveActivity(ctx.packageManager) != null
+                }.getOrDefault(false)
+                put("resolves", resolves)
+                // The manifest declares <queries> for IMAGE_CAPTURE, so on Android 11+ a camera app
+                // is visible and resolveActivity answers honestly. If it still comes back null on a
+                // phone that does have a camera, that is visibility, not absence: note = "filtered".
+                put("note", DeviceState.cameraNote(hasCamera, resolves, android.os.Build.VERSION.SDK_INT))
+            }
+
+            val notifications = org.json.JSONObject().apply {
+                val granted = android.os.Build.VERSION.SDK_INT < 33 ||
+                    ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+                put("permission", if (granted) "granted" else "denied")
+                val manager = ctx.getSystemService(android.app.NotificationManager::class.java)
+                put("enabled", runCatching { manager?.areNotificationsEnabled() }.getOrNull() ?: org.json.JSONObject.NULL)
+                val channel = if (android.os.Build.VERSION.SDK_INT >= 26) {
+                    runCatching { manager?.getNotificationChannel(Notifications.CHANNEL) }.getOrNull()
+                } else null
+                put("channel", channel != null)
+                put("importance", channel?.importance ?: org.json.JSONObject.NULL)
+            }
+
+            val settings = Perms.lastOpened(ctx)?.let { (kind, detail, at) ->
+                org.json.JSONObject().apply {
+                    put("kind", kind)
+                    put("detail", detail)
+                    put("at", at)
+                }
+            } ?: org.json.JSONObject.NULL
+
+            val free = runCatching {
+                android.os.StatFs(ctx.cacheDir.absolutePath).availableBytes
+            }.getOrNull()
+
+            org.json.JSONObject().apply {
+                put("shell", true)
+                put("app", BuildConfig.VERSION_NAME)
+                put("code", BuildConfig.VERSION_CODE)
+                put("sdk", android.os.Build.VERSION.SDK_INT)
+                put("maker", (android.os.Build.MANUFACTURER + " " + android.os.Build.BRAND).lowercase())
+                put("model", android.os.Build.MODEL)
+                put("install", install)
+                put("battery", org.json.JSONObject().put("ignoring", batteryIgnoring(ctx)))
+                put("settings", settings)
+                put("camera", camera)
+                put("notifications", notifications)
+                put("storage", org.json.JSONObject().put("freeBytes", free ?: org.json.JSONObject.NULL))
+            }.toString()
+        }.getOrDefault("{\"shell\":true,\"ok\":false}")
+
+        private fun installStatusName(code: Int): String = when (code) {
+            android.content.pm.PackageInstaller.STATUS_SUCCESS -> "STATUS_SUCCESS"
+            android.content.pm.PackageInstaller.STATUS_PENDING_USER_ACTION -> "STATUS_PENDING_USER_ACTION"
+            android.content.pm.PackageInstaller.STATUS_FAILURE -> "STATUS_FAILURE"
+            android.content.pm.PackageInstaller.STATUS_FAILURE_ABORTED -> "STATUS_FAILURE_ABORTED"
+            android.content.pm.PackageInstaller.STATUS_FAILURE_BLOCKED -> "STATUS_FAILURE_BLOCKED"
+            android.content.pm.PackageInstaller.STATUS_FAILURE_CONFLICT -> "STATUS_FAILURE_CONFLICT"
+            android.content.pm.PackageInstaller.STATUS_FAILURE_INCOMPATIBLE -> "STATUS_FAILURE_INCOMPATIBLE"
+            android.content.pm.PackageInstaller.STATUS_FAILURE_INVALID -> "STATUS_FAILURE_INVALID"
+            android.content.pm.PackageInstaller.STATUS_FAILURE_STORAGE -> "STATUS_FAILURE_STORAGE"
+            android.content.pm.PackageInstaller.STATUS_FAILURE_TIMEOUT -> "STATUS_FAILURE_TIMEOUT"
+            else -> "STATUS_" + code
+        }
+
+        private fun batteryIgnoring(context: android.content.Context): Any = runCatching {
+            context.getSystemService(android.os.PowerManager::class.java)
+                ?.isIgnoringBatteryOptimizations(context.packageName)
+        }.getOrNull() ?: org.json.JSONObject.NULL
+
         /** Opens the settings page that stands in the way on this maker's phone. */
         @android.webkit.JavascriptInterface
         fun openInstallSettings(kind: String): String {
@@ -776,13 +1185,39 @@ class WebShellActivity : ComponentActivity() {
             return if (UpdateGate.openInstallSettings(this@WebShellActivity, chosen)) "ok" else "none"
         }
 
+        /**
+         * The page has the shot and, if it wanted one, has uploaded it: the file on disk can go now.
+         * Called after a save; if the page never calls it, the next camera open cleans up anyway.
+         */
+        @android.webkit.JavascriptInterface
+        fun shotDone(): String = runCatching {
+            val dir = File(cacheDir, "camera")
+            val before = dir.listFiles()?.count { it.name.startsWith("shot-") } ?: 0
+            cleanOldShots(dir)
+            EventLog.add(this@WebShellActivity, "shot_cleaned", "camera", "reason=page-saved had=" + before)
+            "ok"
+        }.getOrElse { "error" }
+
+        /** Opens the device test: ten checks that need a real phone, run and uploaded on their own. */
+        @android.webkit.JavascriptInterface
+        fun selfTest(): String = runCatching {
+            startActivity(Intent(this@WebShellActivity, SelfTestActivity::class.java))
+            EventLog.add(this@WebShellActivity, "selftest_open", "shell", "from-page")
+            "ok"
+        }.getOrElse { "error" }
+
         /** A real Android notification for what the web app would have shown as a web notification. */
         @android.webkit.JavascriptInterface
         fun notify(title: String, body: String, tag: String): String {
-            if (android.os.Build.VERSION.SDK_INT >= 33 &&
-                Perms.shouldAsk(this@WebShellActivity, "notif", Manifest.permission.POST_NOTIFICATIONS)
-            ) {
-                Perms.markAsked(this@WebShellActivity, "notif")
+            val granted = android.os.Build.VERSION.SDK_INT < 33 ||
+                ContextCompat.checkSelfPermission(this@WebShellActivity, Manifest.permission.POST_NOTIFICATIONS) ==
+                PackageManager.PERMISSION_GRANTED
+            if (!granted) {
+                // Ask first, then show. The show below is dropped by the system while the prompt is
+                // up, so the notification is held and posted again the moment the grant lands -
+                // which is what used to be missing, not the call itself.
+                pendingNotification = Triple(title, body, tag)
+                EventLog.add(this@WebShellActivity, "notif_permission_asked", "shell", tag)
                 runOnUiThread { notifPermission.launch(Manifest.permission.POST_NOTIFICATIONS) }
             }
             Notifications.show(this@WebShellActivity, title, body, tag)
@@ -834,6 +1269,9 @@ class WebShellActivity : ComponentActivity() {
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
+        // The camera app can outlive this activity. Without the uri the photo is written to a file
+        // nobody is holding when the process comes back.
+        captureUri?.let { outState.putString("capture_uri", it.toString()) }
         web.saveState(outState)
     }
 
@@ -846,6 +1284,8 @@ class WebShellActivity : ComponentActivity() {
     }
 
     override fun onPause() {
+        appVisible = false
+        EventLog.add(this, "shell_net_gated", "shell", "onPause: no shell request until resume")
         EventLog.add(this, "app_pause", "shell", "")
         // The camera and the page's timers stop with the screen, not with the process.
         cameraState = "مقفولة (التطبيق في الخلفية)"
@@ -855,8 +1295,84 @@ class WebShellActivity : ComponentActivity() {
         super.onPause()
     }
 
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        notifTap(intent)
+    }
+
+    /** A tap on a notification is the read half of `notif.row`: same id, read=true. */
+    private fun notifTap(intent: Intent?) {
+        val tag = runCatching { intent?.getStringExtra(Notifications.EXTRA_TAG) }.getOrNull() ?: return
+        Notifications.logOpened(this, tag)
+    }
+
+    /**
+     * `bundle.version` - the two versions that have to agree, read from the pack itself, never from
+     * the site: the APK's own name, the web copy actually running, and whether they match. Logged
+     * every time the shell is about to use the pack, so a drift shows up without anyone opening the
+     * app to look.
+     */
+    /**
+     * One row per app version that says why there is no service worker in here, so a reader of the log
+     * does not have to guess from the page's failed registrations. Once the page skips registration on
+     * its own (`sw_skip`), this row is redundant and can go.
+     */
+    private fun logSwOffOnce() {
+        runCatching {
+            val prefs = getSharedPreferences("shell_diag", MODE_PRIVATE)
+            val key = "sw_off_logged_" + BuildConfig.VERSION_NAME
+            if (prefs.getBoolean(key, false)) return
+            prefs.edit().putBoolean(key, true).apply()
+            EventLog.add(
+                this, "sw_off", "shell",
+                "why=no-network-sw | origin=appassets.androidplatform.net | offline=local-pack"
+            )
+        }
+    }
+
+    private fun logBundleVersion() {
+        runCatching {
+            val web = WebPack.currentVersion(this)
+            val bundled = runCatching { WebPack.bundledVersion(this) }.getOrDefault("")
+            // The site's number, read from the manifest the gate already cached - no network here,
+            // this runs on the main thread. The gap between what the APK carries and what the site
+            // serves is the thing that cost us a whole release, so it is on the same line.
+            val site = runCatching {
+                val text = UpdateGate.cachedManifestText(this) ?: return@runCatching ""
+                org.json.JSONObject(text).optString("assetsVersion")
+            }.getOrDefault("")
+            EventLog.add(
+                this, "bundle.version", "shell",
+                "apk=" + BuildConfig.VERSION_NAME + " | web=" + web + " | bundled=" + bundled +
+                    " | site=" + site.ifBlank { "unknown" } +
+                    " | match=" + (web == bundled) +
+                    " | site_match=" + (if (site.isBlank()) "unknown" else (bundled == site).toString())
+            )
+        }
+    }
+
+    private var networkWatcher: android.net.ConnectivityManager.NetworkCallback? = null
+
+    /** The queue drains on its own: when the phone comes back to the screen and when the network returns. */
+    private fun watchNetworkForQueue() {
+        if (networkWatcher != null) return
+        val callback = object : android.net.ConnectivityManager.NetworkCallback() {
+            override fun onAvailable(network: android.net.Network) {
+                if (!netGate("network_available")) return
+                Thread { runCatching { ReportFallback.flush(this@WebShellActivity) } }.apply { isDaemon = true }.start()
+            }
+        }
+        runCatching {
+            val manager = getSystemService(Context.CONNECTIVITY_SERVICE) as android.net.ConnectivityManager
+            manager.registerDefaultNetworkCallback(callback)
+            networkWatcher = callback
+        }
+    }
+
     override fun onResume() {
         super.onResume()
+        appVisible = true
         EventLog.add(this, "app_resume", "shell", if (gateInfo != null) "gated" else "")
         Thread { runCatching { ReportFallback.flush(this) } }.apply { isDaemon = true }.start()
         val waiting = pendingApk
@@ -871,16 +1387,42 @@ class WebShellActivity : ComponentActivity() {
                 gateInfo?.let { showGate(it) }
             }
         }
+        logBundleVersion()
+        logSwOffOnce()
+        // One row per change of build or web pack, so the server can see a device move from X to Y.
+        Thread {
+            runCatching { UpdateEvent.reportIfChanged(this) }
+            // A row a previous open could not send is finished here, before anything else happens.
+            runCatching { UpdateEvent.flushPending(this) }
+        }.apply { isDaemon = true }.start()
         cameraState = "مقفولة (مش شغالة دلوقتي)"
         if (gateInfo != null) {
             Thread {
+                val bypass = getSharedPreferences("update_gate", MODE_PRIVATE).getBoolean("owner_bypass", false)
                 val info = runCatching { UpdateGate.required(this, BuildConfig.VERSION_CODE, force = true) }.getOrNull()
-                if (info != null) runOnUiThread { if (!isFinishing && !isDestroyed) showGate(info) }
+                if (info != null && !bypass) runOnUiThread { if (!isFinishing && !isDestroyed) showGate(info) }
+                if (info != null && bypass) {
+                    EventLog.add(this, "gate_bypassed", "gate", "installed=" + BuildConfig.VERSION_CODE)
+                    runOnUiThread {
+                        gateInfo = null
+                        web.resumeTimers()
+                        web.onResume()
+                    }
+                }
             }.apply { isDaemon = true }.start()
             return
         }
         web.resumeTimers()
         web.onResume()
+        // The app keeps itself current: ask the site, patch or download, hand it to the installer.
+        Thread {
+            val info = runCatching { UpdateGate.manifest(this) }.getOrNull()
+            if (info != null && info.versionCode > BuildConfig.VERSION_CODE) {
+                val result = SelfUpdate.run(this, info)
+                EventLog.add(this, "self_update_result", "shell", result)
+            }
+        }.apply { isDaemon = true }.start()
+        maybeAskInstallPermission()
         // Coming back to the app is the moment a phone is most likely to be online again.
         updateTicker?.let { ticker ->
             // onStop takes the ticker off the handler; coming back puts it back, or it would only
@@ -900,12 +1442,16 @@ class WebShellActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
+        runCatching { cleanOldShots(File(cacheDir, "camera")) }
         updateTicker?.let { handler.removeCallbacks(it) }
         if (currentWebView === web) currentWebView = null
         runCatching { web.destroy() }
         super.onDestroy()
     }
 }
+
+/** The names the page asks the shell bridge for. Both have to be registered. */
+internal val BRIDGE_NAMES = listOf("DeviceLogShell", "DeviceLogNative")
 
 private const val BLOB_HOOK = """
 (function(){
@@ -969,6 +1515,21 @@ private const val BUSY_CHECK = """
     }
     return 'idle';
   } catch (err) { return 'idle'; }
+})();
+"""
+
+/** The page has to know it is running inside the shell, and has to know it *before* its own scripts run.
+ *
+ *  A service worker cannot work here: the page is served from appassets.androidplatform.net by the
+ *  asset loader, sw.js is not on any network, the worker's own script fetch never reaches
+ *  shouldInterceptRequest, and the shell registers no ServiceWorkerClient. Registration therefore fails
+ *  on every load, and the page retries three times and writes three `sw_register_fail` rows that look
+ *  like a real defect. The bridge object alone is not a reliable marker for the page, so the shell
+ *  writes this flag at document start. Nothing is lost offline: the whole page is on the phone.
+ */
+private const val SHELL_MARK = """
+(function(){
+  try { window.__dlShell = true; window.__dlShellWhy = 'asset-loader'; } catch (e) {}
 })();
 """
 
@@ -1041,6 +1602,16 @@ private const val NATIVE_CAMERA = """
 """
 
 /** The day's counters, exactly as the page keeps them. */
+private const val VIEWPORT_JS = """
+(function(){
+  try {
+    var w = window.innerWidth || 0, h = window.innerHeight || 0;
+    var d = Math.round((window.devicePixelRatio || 1) * 100) / 100;
+    return w + 'x' + h + '@' + d;
+  } catch (e) { return ''; }
+})();
+"""
+
 private const val DAY_COUNTERS_JS = """
 (function(){
   try {

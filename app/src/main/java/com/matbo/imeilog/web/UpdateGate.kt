@@ -27,6 +27,9 @@ object UpdateGate {
     private const val KEY_LOG = "log"
     private const val CHECK_EVERY_MS = 10 * 60 * 1000L
 
+    /** One published patch: rebuild [from] into the newest build without downloading it whole. */
+    data class Patch(val from: Int, val url: String, val size: Long, val sha256: String)
+
     data class Info(
         val version: String,
         val versionCode: Int,
@@ -34,7 +37,9 @@ object UpdateGate {
         val apkUrl: String,
         val size: Long,
         val sha256: String,
-        val notes: String
+        val notes: String,
+        val assetsVersion: String = "",
+        val patches: List<Patch> = emptyList()
     )
 
     fun parse(text: String): Info? = runCatching {
@@ -50,7 +55,26 @@ object UpdateGate {
             apkUrl = url,
             size = json.optLong("size", 0L),
             sha256 = json.optString("sha256").lowercase(),
-            notes = json.optString("notes").ifBlank { json.optString("notes_en") }
+            notes = json.optString("notes").ifBlank { json.optString("notes_en") },
+            assetsVersion = json.optString("assetsVersion"),
+            patches = runCatching {
+                val arr = json.optJSONArray("patches") ?: return@runCatching emptyList<Patch>()
+                (0 until arr.length()).mapNotNull { i ->
+                    val o = arr.optJSONObject(i) ?: return@mapNotNull null
+                    // Two spellings exist in the wild: the plain one (`url`/`size`/`sha256`) and the
+                    // prefixed one the publisher writes (`patchUrl`/`patchSize`/`patchSha256`). A
+                    // manifest that used the other spelling made every entry unreadable, so every
+                    // update fell through to the whole APK and nobody could see why. Accept both.
+                    val url = o.optString("url").ifBlank { o.optString("patchUrl") }
+                    val from = o.optInt("fromCode", 0)
+                    if (!url.startsWith("http", true) || from <= 0) null
+                    else Patch(
+                        from, url,
+                        if (o.has("size")) o.optLong("size", 0L) else o.optLong("patchSize", 0L),
+                        o.optString("sha256").ifBlank { o.optString("patchSha256") }.lowercase()
+                    )
+                }
+            }.getOrDefault(emptyList())
         )
     }.getOrNull()
 
@@ -64,30 +88,69 @@ object UpdateGate {
         text
     }.getOrNull()
 
+    /** What the last check produced, and whether the manifest actually arrived this time. */
+    data class Checked(val info: Info?, val arrived: Boolean)
+
     /** The published manifest, or the last one this phone saw when the network is not there. */
-    fun manifest(context: Context, force: Boolean = false): Info? {
+    fun manifest(context: Context, force: Boolean = false): Info? = checked(context, force).info
+
+    /**
+     * The manifest, and whether it came from the network now. A cached copy is a useful answer for the
+     * page, but it is NOT a reason to lock the app: this is a shop floor, the network drops, and a
+     * failed call must never turn into "you cannot work today". Only a manifest that actually arrived
+     * may say a build is too old.
+     */
+    fun checked(context: Context, force: Boolean = false): Checked {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val last = prefs.getLong(KEY_LAST_CHECK, 0L)
         if (!force && System.currentTimeMillis() - last < CHECK_EVERY_MS) {
-            prefs.getString("last_manifest", null)?.let { return parse(it) }
+            prefs.getString("last_manifest", null)?.let { cached ->
+                return Checked(parse(cached), false)
+            }
         }
-        val text = fetch(MANIFEST) ?: fetch(FALLBACK) ?: return prefs.getString("last_manifest", null)?.let { parse(it) }
-        val info = parse(text) ?: return prefs.getString("last_manifest", null)?.let { parse(it) }
+        val text = fetch(MANIFEST) ?: fetch(FALLBACK)
+        if (text == null) {
+            return Checked(prefs.getString("last_manifest", null)?.let { parse(it) }, false)
+        }
+        val info = parse(text)
+        if (info == null) return Checked(prefs.getString("last_manifest", null)?.let { parse(it) }, false)
         prefs.edit().putLong(KEY_LAST_CHECK, System.currentTimeMillis()).putString("last_manifest", text).apply()
-        return info
+        return Checked(info, true)
     }
 
+    /**
+     * The manifest this phone last saw, exactly as published. The page asks for `version.json`
+     * too, and inside the shell that request must get the same answer the gate got - never a copy
+     * of the file that happened to be in the web pack the day it was built.
+     */
+    fun cachedManifestText(context: Context): String? =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("last_manifest", null)
+
     /** True when this build is older than the minimum the site allows. */
-    fun isRequired(installedCode: Int, info: Info?): Boolean {
-        /* بناء الـdebug مايتقفلش بحارس التحديث: المحاكي في الـCI بيشيل نسخة قديمة (1.7.32)
-           والحارس كان بيقفل التطبيق قبل أي شاشة، فالتست «يعدّي» من غير ما يقيس حاجة.
-           ده بناء اختبار — مش نسخة مستخدمين، وversionName مايتغيّرش. */
-        if (com.matbo.imeilog.BuildConfig.DEBUG) return false
-        return info != null && info.minVersion > 0 && installedCode < info.minVersion
+    fun isRequired(installedCode: Int, info: Info?): Boolean =
+        info != null && info.minVersion > 0 && installedCode < info.minVersion
+
+    /**
+     * The decision on its own, with no network in it: a build is blocked only by a manifest that
+     * actually arrived and says so. Kept separate so the rule can be tested without a site to call.
+     */
+    fun requiredFrom(installedCode: Int, checked: Checked): Info? {
+        val info = checked.info ?: return null
+        if (!checked.arrived) return null
+        return if (isRequired(installedCode, info)) info else null
     }
 
     fun required(context: Context, installedCode: Int, force: Boolean = false): Info? {
-        val info = manifest(context, force) ?: return null
+        val checked = checked(context, force)
+        val info = checked.info
+        if (info == null || !checked.arrived) {
+            // No answer from the site: the app opens and works, and the log says why.
+            log(
+                context,
+                "installed=" + installedCode + " min=unknown latest=unknown → allowed (manifest did not arrive: working on the local copy)"
+            )
+            return null
+        }
         val needed = isRequired(installedCode, info)
         log(
             context,
@@ -145,6 +208,17 @@ object UpdateGate {
     }
 
     /** True when the phone will let this app hand an APK to its installer. */
+    /** Stream one file to disk, no hashing here: the caller checks it. */
+    fun downloadTo(url: String, target: File): File? = runCatching {
+        val connection = URL(url).openConnection() as HttpURLConnection
+        connection.connectTimeout = 15_000
+        connection.readTimeout = 60_000
+        connection.setRequestProperty("Cache-Control", "no-cache")
+        connection.inputStream.use { input -> target.outputStream().use { output -> input.copyTo(output) } }
+        connection.disconnect()
+        target
+    }.getOrNull()
+
     fun canInstall(context: Context): Boolean =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) context.packageManager.canRequestPackageInstalls() else true
 
@@ -206,14 +280,25 @@ object UpdateGate {
     }
 
     /** The phone's own switch for "install unknown apps", opened on this app's page. */
-    fun openInstallPermission(context: Context): Boolean = runCatching {
+    fun openInstallPermission(context: Context): Boolean {
         log(context, "install_perm_missing")
-        val intent = Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES)
-            .setData(Uri.parse("package:" + context.packageName))
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        context.startActivity(intent)
-        true
-    }.getOrDefault(false)
+        // Not every skin answers the per-app page; each fallback is one the phone may know.
+        val candidates = listOf(
+            Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES)
+                .setData(Uri.parse("package:" + context.packageName)),
+            Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES),
+            Intent(android.provider.Settings.ACTION_SECURITY_SETTINGS),
+            Intent(android.provider.Settings.ACTION_SETTINGS)
+        )
+        for (intent in candidates) {
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            if (runCatching { context.startActivity(intent); true }.getOrDefault(false)) {
+                log(context, "install_perm_page " + intent.action)
+                return true
+            }
+        }
+        return false
+    }
 
     /** Hands the downloaded file to the phone's own installer. */
     fun install(context: Context, file: File): Boolean = runCatching {

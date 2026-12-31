@@ -1,6 +1,10 @@
 /* أوفلاين: تخزين التطبيق كامل على الجهاز بعد أول فتح */
-const CACHE = 'imei-log-v377';
-const ASSETS = [
+const CACHE = 'imei-log-v760';
+const VER = CACHE.replace(/^imei-log-/, '');
+/* v10.523r: كاش محرك الـOCR منفصل وغير مُصدَّر — كان بيتشال مع كل تحديث نسخة،
+   فكل تحديث كان بيكلّف المستخدم ٨.٢ ميجا تانية على باقة محدودة. */
+const ENGINE_CACHE = 'imei-engine-v1';
+const ASSETS_RAW = [
   './',
   './index.html',
   './manifest.webmanifest',
@@ -34,6 +38,8 @@ const ASSETS = [
   './brands/vivo.json',
   './brands/xiaomi.json',
   './js/db.js',
+  './js/photos.js',
+  './js/logstore.js',
   './js/xlsx.js',
   './js/scan.js',
   './js/label.js',
@@ -45,9 +51,9 @@ const ASSETS = [
   './vendor/zxingwasm/reader.js',
   './vendor/zxingwasm/zxing_reader.wasm',
   './vendor/tesseract/tesseract.min.js',
-  './vendor/tesseract/worker.min.js',
-  './vendor/tesseract/core.js',
-  './vendor/tesseract/eng.traineddata',
+  /* v10.523u: worker/core/traineddata (٨ ميجا) خارج قايمة التنزيل — ليهم كاش المحرك اللي بيفضل
+     بين التحديثات. كانوا بيتنزّلوا مع كل نسخة، وأثناء التنزيل ده طلبات المحرك كانت بتفشل
+     فـcreateWorker يعلّق والقراية تطلع engine_timeout. */
   './tac/tac.json',
   './catalog/phones.json',
   './catalog/version.json',
@@ -56,10 +62,14 @@ const ASSETS = [
   './icons/icon-maskable-512.png',
   './icons/apple-touch-icon.png'
 ];
+/* v10.374: الكود بيتخزن برقم نسخة في الرابط — كل نشر = رابط جديد، مفيش كاش قديم */
+const ASSETS = ASSETS_RAW.map((u) => /\.(js|css)$/i.test(u) ? u + '?v=' + VER : u);
+
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
-    caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting())
+    caches.open(CACHE).then(c => Promise.all(ASSETS.map((u) => c.add(u).catch(() => null))))
+      .then(() => self.skipWaiting())
   );
 });
 
@@ -69,7 +79,7 @@ self.addEventListener('message', (e) => {
 
 self.addEventListener('activate', (e) => {
   e.waitUntil(
-    caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+    caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE && k !== ENGINE_CACHE).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -88,7 +98,7 @@ self.addEventListener('fetch', (e) => {
 
   if (req.mode === 'navigate') {
     e.respondWith(
-      fetch(req).then(res => {
+      fetch(req, { cache: 'reload' }).then(res => {
         const copy = res.clone();
         caches.open(CACHE).then(c => c.put('./index.html', copy)).catch(() => {});
         return res;
@@ -97,7 +107,39 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
-  /* الأصول: من الكاش فورًا + تحديث في الخلفية (stale-while-revalidate)
+  /* محرك الـOCR: من كاش المحرك أولًا، ويتخزن فيه — يفضل بين التحديثات */
+  if (url.pathname.indexOf('/vendor/tesseract/') >= 0 || url.pathname.indexOf('/vendor/heic/') >= 0) {
+    e.respondWith(
+      caches.open(ENGINE_CACHE).then(c => c.match(req).then(hit => hit || fetch(req).then(res => {
+        if (res && res.status === 200) { try { c.put(req, res.clone()); } catch (er) {} }
+        return res;
+      }).catch(() => hit || Response.error())))
+    );
+    return;
+  }
+
+  /* v10.326: الكود (js/css) من الشبكة الأول — كانت stale-while-revalidate بتخلي
+     أول فتحة بعد أي نشر تشتغل بالكود القديم (مجدي شاف نصوص اتشالت من نسختين) */
+  if (/\.(js|css)$/i.test(url.pathname)) {
+    e.respondWith(
+      fetch(req, { cache: 'reload' }).then(res => {
+        if (res && res.status === 200 && res.type === 'basic') {
+          const copy = res.clone();
+          caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {});
+        }
+        return res;
+      }).catch(async () => {
+        /* v10.657: لو الكاش مافيهوش الملف، الرد كان undefined → respondWith بيفشل
+           والصفحة تفضل بيضا. دلوقتي آخر حل: محاولة شبكة تانية، وإلا ٥٠٤ صريح. */
+        try { const hit = await caches.match(req, { ignoreSearch: true }); if (hit) return hit; } catch (e) {}
+        try { return await fetch(req, { cache: 'no-store' }); } catch (e) {}
+        return new Response('/* offline */', { status: 504, headers: { 'content-type': 'text/javascript' } });
+      })
+    );
+    return;
+  }
+
+  /* باقي الأصول: من الكاش فورًا + تحديث في الخلفية (stale-while-revalidate)
      عشان أي نشر جديد يوصل مع أول تحميل بعد كده من غير ما المستخدم يعمل حاجة */
   e.respondWith(
     caches.match(req).then(hit => {

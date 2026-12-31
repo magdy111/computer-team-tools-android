@@ -15,8 +15,17 @@ import androidx.core.app.NotificationManagerCompat
  */
 object Notifications {
 
-    private const val CHANNEL = "devicelog"
+    const val CHANNEL = "devicelog"
     private const val CHANNEL_NAME = "DeviceLog"
+
+    /** Carried on the tap intent so the read row can name the notification that was opened. */
+    const val EXTRA_TAG = "notif_tag"
+
+    /** A tap on a notification is a read: same id, read=true. */
+    fun logOpened(context: Context, tag: String) {
+        val id = tag.ifBlank { "devicelog" }
+        EventLog.add(context, "notif.row", "notif", "id=" + id + " | time=" + System.currentTimeMillis() + " | read=true")
+    }
 
     fun ensureChannel(context: Context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
@@ -31,12 +40,18 @@ object Notifications {
 
     fun show(context: Context, title: String, body: String, tag: String) {
         ensureChannel(context)
+        val id = tag.ifBlank { "devicelog" }
+        // notif.row: the notification exists, with the moment it was posted and read=false. The tap
+        // writes the same id with read=true, so "posted and never opened" is visible in the log.
+        EventLog.add(context, "notif.row", "notif", "id=" + id + " | time=" + System.currentTimeMillis() + " | read=false")
         val open = Intent(context, WebShellActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            // The tag travels with the tap, so the read row names the same notification the post row did.
+            putExtra(EXTRA_TAG, id)
         }
         val flags = PendingIntent.FLAG_UPDATE_CURRENT or
             (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0)
-        val pending = PendingIntent.getActivity(context, 0, open, flags)
+        val pending = PendingIntent.getActivity(context, id.hashCode(), open, flags)
         val text = body.ifBlank { title }
         val notification = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             Notification.Builder(context, CHANNEL)
@@ -55,7 +70,7 @@ object Notifications {
             }
         }.build()
         runCatching {
-            NotificationManagerCompat.from(context).notify(tag.ifBlank { "devicelog" }, 1, notification)
+            NotificationManagerCompat.from(context).notify(id, 1, notification)
         }
     }
 }

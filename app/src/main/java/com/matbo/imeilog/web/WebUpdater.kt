@@ -29,7 +29,7 @@ object WebUpdater {
     /** After a failed attempt, fifteen minutes - not six hours - before trying again. */
     private const val RETRY_MS = 15 * 60 * 1000L
 
-    data class Manifest(val version: String, val sha256: String, val size: Long, val zipUrl: String)
+    data class Manifest(val version: String, val sha256: String, val size: Long, val zipUrl: String, val build: String = "")
 
     data class Entry(val path: String, val size: Long, val sha256: String)
 
@@ -61,13 +61,25 @@ object WebUpdater {
         text
     }.getOrNull()
 
+    /**
+     * Whether the site has something the phone does not. Version first, then the build id: the same
+     * version published with a different build is an update, because that is how a fix reaches a phone.
+     * When either side has no build id there is nothing to compare, so the version decides.
+     */
+    fun needsUpdate(manifestVersion: String, manifestBuild: String, currentVersion: String, currentBuild: String): Boolean {
+        if (manifestVersion != currentVersion) return true
+        if (manifestBuild.isBlank() || currentBuild.isBlank()) return false
+        return manifestBuild != currentBuild
+    }
+
     private fun readManifest(): Manifest? = runCatching {
         val json = JSONObject(fetch(MANIFEST, 20_000) ?: return null)
         val version = json.optString("version").ifBlank { return null }
         val sha = json.optString("sha256").ifBlank { json.optString("sha") }.ifBlank { return null }
         val size = json.optLong("size", 0L)
         val zip = json.optString("zip").ifBlank { json.optString("url").ifBlank { "latest.zip" } }
-        Manifest(version, sha.lowercase(), size, if (zip.startsWith("http")) zip else "$BASE/$zip")
+        val build = json.optString("build").ifBlank { json.optString("contentStamp") }
+        Manifest(version, sha.lowercase(), size, if (zip.startsWith("http")) zip else "$BASE/$zip", build)
     }.getOrNull()
 
     /** The published file list: paths, or objects carrying path, size and hash. */
@@ -99,10 +111,19 @@ object WebUpdater {
     fun check(context: Context, force: Boolean = false): Result {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val current = WebPack.currentVersion(context)
+        val currentBuild = WebPack.currentBuild(context)
         val manifest = readManifest() ?: return Result(false, current, "تعذر الوصول لملف التحديث")
-        if (manifest.version == current) {
+        // The same version number can be published twice with different builds - v10.656 was, with
+        // 7ebdcde inside the APK and c6eb425e on the site. Comparing the number alone told a fresh
+        // install it was current and it never pulled the served build. The build id is the identity.
+        val needs = needsUpdate(manifest.version, manifest.build, current, currentBuild)
+        if (!needs) {
             prefs.edit().putLong(KEY_LAST_CHECK, System.currentTimeMillis()).apply()
             return Result(false, current, "النسخة محدثة")
+        }
+        if (manifest.version == current) {
+            EventLog.add(context, "web_update", "shell",
+                "same version, different build | have=" + currentBuild + " site=" + manifest.build)
         }
         // A different version on the site is the reason to try, not a clock: waiting six hours after
         // a failure is how a phone stays on an old copy for days.
@@ -167,7 +188,7 @@ object WebUpdater {
                 if (got.second.isNotBlank()) tags.put(entry.path, got.second)
             }
         }
-        if (!WebPack.installFromDir(context, staging, manifest.version, files.map { it.path }.toSet())) {
+        if (!WebPack.installFromDir(context, staging, manifest.version, files.map { it.path }.toSet(), manifest.build)) {
             staging.deleteRecursively()
             return null
         }
@@ -246,7 +267,7 @@ object WebUpdater {
             return Result(false, current, "بصمة الملف غير مطابقة")
         }
         val size = target.length()
-        val installed = WebPack.install(context, target, manifest.version, allowed)
+        val installed = WebPack.install(context, target, manifest.version, allowed, manifest.build)
         target.delete()
         return if (installed) {
             Result(true, manifest.version, "تم تحديث الويب", size)
