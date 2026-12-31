@@ -33,9 +33,11 @@ class EmulatorReadTest {
 
     private val pkg: String get() = InstrumentationRegistry.getInstrumentation().targetContext.packageName
 
+    /* ٣١/١٢: صور علب حقيقية من قرايات مجدي — الحقيقة من badge-truth.json */
     private val photos = listOf(
-        "s948.jpg" to "Samsung SM-S948B/DS (IMG_9961)",
-        "a37.jpg" to "Samsung SM-A376B/DS (IMG_9781)"
+        "box-003-f883ab27.jpg" to "box-003 | iPhone 17 Pro Max Silver | 256GB",
+        "box-004-8d8d3909.jpg" to "box-004 | iPhone 15 Black | 256GB",
+        "box-023-feefae6e.jpg" to "box-023 | X6886 CORAL TIDES | مفيش بادج على الملصق"
     )
 
     private fun flushLog() {
@@ -198,6 +200,18 @@ class EmulatorReadTest {
         return sb.toString()
     }
 
+    /** قيم الحقول كما هي على الشاشة، بالترتيب — ده اللي بيتقارن مع نتيجة الويب حقل بحقل. */
+    private fun fields(): String {
+        val sb = StringBuilder()
+        try {
+            device.findObjects(By.clazz("android.widget.EditText")).forEachIndexed { i, o ->
+                val t = (o.text ?: "").trim()
+                if (t.isNotEmpty()) sb.append("f").append(i).append("=").append(t).append(" ; ")
+            }
+        } catch (t: Throwable) { }
+        return sb.toString()
+    }
+
     private fun readOne(fileName: String, label: String) {
         val tag = fileName.substringBefore('.')
         step("$tag-01-launch") { launch() }
@@ -209,18 +223,37 @@ class EmulatorReadTest {
             if (!ok) log.appendLine("PICK FAILED for $fileName")
         }
         step("$tag-05-crop") { log.appendLine("on crop screen: " + onCropScreen()) }
+        var readMs = -1L
+        var firstFillMs = -1L
         step("$tag-06-read-whole") {
+            val t0 = System.currentTimeMillis()
             if (!tapLabel("قراءة الصورة كاملة", "Read the whole photo")) {
                 log.appendLine("read-whole button not found")
             }
-            sleep(3000)
+            var last = ""
+            var stable = 0
+            for (i in 1..60) {                       /* سقف ١٢٠ ثانية، بنقف أول ما الحقول تستقر */
+                sleep(2000)
+                val now = fields()
+                if (now.isNotBlank() && now != last) { last = now; stable = 0 }
+                else if (now.isNotBlank()) { stable++; if (stable >= 2) break }
+                if (firstFillMs < 0 && now.isNotBlank()) firstFillMs = System.currentTimeMillis() - t0
+            }
+            readMs = System.currentTimeMillis() - t0
+            log.appendLine("FIELDS-FIRST-MS: " + firstFillMs)
+            log.appendLine("FIELDS-STABLE-MS: " + readMs)
+            log.appendLine("FIELDS: " + fields())
         }
         step("$tag-07-reading") {
-            for (i in 1..18) { sleep(5000) }
             log.appendLine("LABEL: $label")
-            log.appendLine("TEXT: " + visibleText().take(2000))
+            log.appendLine("FIELDS2: " + fields())
+            log.appendLine("TEXT: " + visibleText().take(1200))
         }
-        step("$tag-08-result") { log.appendLine("TEXT2: " + visibleText().take(2000)) }
+        step("$tag-08-result") {
+            log.appendLine("FIELDS3: " + fields())
+            /* سجل الغلاف الأصل: أوامر وتوقيتات بالأجزاء من الثانية */
+            log.appendLine("SHELL-EVENTS: " + shell("run-as $pkg cat /data/data/$pkg/files/events.log 2>/dev/null | tail -30"))
+        }
     }
 
     @Test
