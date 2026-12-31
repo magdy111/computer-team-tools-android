@@ -94,12 +94,17 @@ class EmulatorReadTest {
 
     private fun step(name: String, block: () -> Unit) {
         log.appendLine("=== $name")
+        /* خطوة فشلت = التست فشل. قبل كده الـcatch كان بيبلع الفشل والتشغيل يطلع success
+           وهو ما لمسش واجهة أصلاً (تشغيل ٣١/١٢: tap MISSED على كل الصور و conclusion=success). */
+        var err: Throwable? = null
         try { block(); log.appendLine("ok") } catch (t: Throwable) {
             log.appendLine("FAIL ${t.javaClass.simpleName}: ${t.message}")
+            err = t
         }
         sleep(400)
         shot(name)
         dump(name)
+        if (err != null) throw AssertionError("step $name failed: ${err!!.message}", err)
     }
 
     private fun tapLabel(vararg candidates: String): Boolean {
@@ -220,7 +225,7 @@ class EmulatorReadTest {
         step("$tag-04-pick") {
             val ok = pickFile(fileName)
             log.appendLine("picked: $ok")
-            if (!ok) log.appendLine("PICK FAILED for $fileName")
+            if (!ok) throw IllegalStateException("PICK FAILED for $fileName")
         }
         step("$tag-05-crop") { log.appendLine("on crop screen: " + onCropScreen()) }
         var readMs = -1L
@@ -228,7 +233,7 @@ class EmulatorReadTest {
         step("$tag-06-read-whole") {
             val t0 = System.currentTimeMillis()
             if (!tapLabel("قراءة الصورة كاملة", "Read the whole photo")) {
-                log.appendLine("read-whole button not found")
+                throw IllegalStateException("read-whole button not found")
             }
             var last = ""
             var stable = 0

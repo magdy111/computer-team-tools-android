@@ -78,8 +78,13 @@ object UpdateGate {
     }
 
     /** True when this build is older than the minimum the site allows. */
-    fun isRequired(installedCode: Int, info: Info?): Boolean =
-        info != null && info.minVersion > 0 && installedCode < info.minVersion
+    fun isRequired(installedCode: Int, info: Info?): Boolean {
+        /* بناء الـdebug مايتقفلش بحارس التحديث: المحاكي في الـCI بيشيل نسخة قديمة (1.7.32)
+           والحارس كان بيقفل التطبيق قبل أي شاشة، فالتست «يعدّي» من غير ما يقيس حاجة.
+           ده بناء اختبار — مش نسخة مستخدمين، وversionName مايتغيّرش. */
+        if (com.matbo.imeilog.BuildConfig.DEBUG) return false
+        return info != null && info.minVersion > 0 && installedCode < info.minVersion
+    }
 
     fun required(context: Context, installedCode: Int, force: Boolean = false): Info? {
         val info = manifest(context, force) ?: return null
